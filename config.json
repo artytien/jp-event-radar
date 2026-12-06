@@ -1,0 +1,57 @@
+{
+  "settings": {
+    "recipient_email": "",
+    "regions": ["東京", "大阪", "京都", "福岡", "熊本"],
+    "enable_sns": true,
+    "enable_press": true,
+    "enable_museum": true,
+    "enable_ticket_search": true
+  },
+  "topics": [
+    {
+      "id": "arakawa_hiromu",
+      "name": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "category": "exhibition",
+      "aliases": ["荒川弘", "鋼之鍊金術師", "鋼の錬金術師", "ハガレン", "黄泉使者", "黄泉のツガイ"],
+      "x_accounts": ["hagaren_yomiten", "USJ_Official"],
+      "exclude": ["中古", "買取", "コスプレ衣装"],
+      "enabled": true
+    },
+    {
+      "id": "godzilla",
+      "name": "哥吉拉系列",
+      "category": "exhibition",
+      "aliases": ["哥吉拉", "ゴジラ", "Godzilla"],
+      "x_accounts": ["godzilla_jp"],
+      "exclude": ["中古", "フィギュア買取", "パチンコ"],
+      "enabled": true
+    },
+    {
+      "id": "eva",
+      "name": "新世紀福音戰士",
+      "category": "exhibition",
+      "aliases": ["EVA", "EVANGELION", "福音戰士", "新世紀福音戰士", "エヴァンゲリオン", "エヴァ"],
+      "x_accounts": ["evangelion_co", "eva_information"],
+      "exclude": ["パチンコ", "スロット", "中古"],
+      "enabled": true
+    },
+    {
+      "id": "art_hell",
+      "name": "日本藝文・古典怪異特展",
+      "category": "art",
+      "aliases": ["地獄絵", "地獄草紙", "六道絵", "妖怪", "浮世絵", "国宝"],
+      "x_accounts": [],
+      "exclude": ["論文", "古本販売"],
+      "enabled": true
+    },
+    {
+      "id": "tuki",
+      "name": "tuki.",
+      "category": "artist",
+      "aliases": ["tuki."],
+      "x_accounts": ["tuki_music_"],
+      "exclude": ["カラオケ", "歌ってみた"],
+      "enabled": true
+    }
+  ]
+}

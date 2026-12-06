@@ -1,0 +1,43 @@
+name: 日本活動與特展自動情報雷達
+
+on:
+  schedule:
+    # 每天台灣時間 18:00 (UTC 10:00) 自動執行
+    - cron: '0 10 * * *'
+  # 允許從 GitHub 網頁或手機管理介面一鍵手動觸發
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 簽出儲存庫程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 3.11 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: 安裝相依套件
+        run: pip install -r requirements.txt
+
+      - name: 執行多源情報抓取與 Gemini 分析寄信
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python scraper.py
+
+      - name: 自動更新 events.json 資料庫
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add events.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: 自動更新日本活動情報 ($(date +'%Y-%m-%d'))" && git push)

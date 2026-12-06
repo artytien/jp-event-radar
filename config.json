@@ -1,6 +1,6 @@
 {
   "settings": {
-    "recipient_email": "",
+    "recipient_email": "artytien@gmail.com",
     "regions": ["東京", "大阪", "京都", "福岡", "熊本"],
     "enable_sns": true,
     "enable_press": true,

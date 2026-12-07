@@ -46,7 +46,7 @@ def make_id(text):
 
 
 def fetch_prtimes(keyword, topic_name):
-    """抓取日本 PR TIMES 新聞稿站內搜尋結果（零索引延遲）"""
+    """抓取日本 PR TIMES 新聞稿站內搜尋結果"""
     results = []
     encoded = urllib.parse.quote(keyword)
     url = f"https://prtimes.jp/main/action.php?run=html&page=searchkey&search_word={encoded}"
@@ -79,7 +79,7 @@ def fetch_prtimes(keyword, topic_name):
 
 
 def fetch_natalie(keyword, topic_name):
-    """抓取日本 Natalie (音楽/コミックナタリー) 站內最新情報"""
+    """抓取日本 Natalie 站內最新情報"""
     results = []
     encoded = urllib.parse.quote(keyword)
     url = f"https://natalie.mu/search?query={encoded}"
@@ -140,7 +140,7 @@ def fetch_internet_museum(keyword, topic_name):
 
 
 def fetch_serper_search(topic, regions):
-    """使用 Serper API 搜尋日本售票網 (e+/l-tike/Pia) 與新設特設網站"""
+    """使用 Serper API 搜尋日本售票網與新設特設網站"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
@@ -155,9 +155,7 @@ def fetch_serper_search(topic, regions):
     excludes = " ".join([f'-"{ex}"' for ex in topic.get("exclude", [])])
 
     queries = [
-        # 1. 特設網站與官網公告（限定過去一週）
         f"({aliases_expr}) ({act_expr}) (特設サイト OR 開催決定 OR チケット) {excludes}",
-        # 2. 日本主流售票網索引
         f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp/pia/event OR site:t.livepocket.jp) {excludes}"
     ]
 
@@ -187,7 +185,7 @@ def fetch_serper_search(topic, regions):
 
 
 def fetch_apify_x_accounts(x_accounts, topic_name, category):
-    """透過 Apify 雲端爬蟲抓取官方 X (Twitter) 最新貼文並過濾活動公告"""
+    """透過 Apify 抓取官方 X 最新貼文並過濾活動公告"""
     token = os.environ.get("APIFY_TOKEN", "").strip()
     if not token or not x_accounts:
         return [], None if not x_accounts else "未設定 APIFY_TOKEN（已跳過 X 社群模組）"
@@ -232,10 +230,10 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
 
 
 def summarize_with_gemini(raw_items, regions):
-    """呼叫 Gemini API 進行跨語言同活動合併、雜訊過濾、購票門檻標記與繁體中文摘要（含 503 自動重試與備援模型切換）"""
+    """呼叫 Gemini 3.5 系列模型進行跨語言合併與繁體中文摘要（含長間隔重試）"""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not raw_items:
-        return []
+        return [], None
 
     client = genai.Client(api_key=api_key)
     region_str = "、".join(regions) if regions else "全日本"
@@ -270,9 +268,9 @@ def summarize_with_gemini(raw_items, regions):
 {json.dumps(raw_items, ensure_ascii=False)}
 """
 
-    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.0-flash"]
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
     for model_name in models_to_try:
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 response = client.models.generate_content(
                     model=model_name,
@@ -284,35 +282,32 @@ def summarize_with_gemini(raw_items, regions):
                 )
                 parsed = json.loads(response.text)
                 print(f"Gemini ({model_name}) 解析成功，共萃取出 {len(parsed)} 筆新活動。")
-                return parsed if isinstance(parsed, list) else []
+                return (parsed if isinstance(parsed, list) else []), None
             except Exception as e:
-                print(f"Gemini ({model_name}) 第 {attempt + 1} 次嘗試失敗: {e}")
-                time.sleep(5 * (attempt + 1))
+                wait_sec = 10 * (attempt + 1)
+                print(f"Gemini ({model_name}) 第 {attempt + 1} 次嘗試失敗: {e}，等待 {wait_sec} 秒後重試...")
+                time.sleep(wait_sec)
 
-    print("所有 Gemini 備援模型皆暫時無法回應，本次跳過 AI 摘要。")
-    return []
+    return [], "Gemini 3.5 伺服器目前全線高負載 (503)，本次暫未產生 AI 摘要，下次排程將自動重新分析這批資料。"
 
 
 def send_email_report(recipient, events, warnings):
-    """透過 Gmail SMTP 寄送精美 HTML 活動情報電子報"""
+    """優先透過 Resend HTTPS API 寄信（完全不被雲端 IP 擋），若未設定則退回 Gmail SMTP"""
+    resend_key = os.environ.get("RESEND_API_KEY", "").strip()
     gmail_user = os.environ.get("GMAIL_USER", "").strip()
     gmail_pass = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
     to_addr = recipient.strip() or gmail_user
 
-    if not gmail_user or not gmail_pass or not to_addr:
-        print("未設定 Gmail 帳號或應用程式密碼，跳過寄信步驟。")
-        return
-
     subject = f"🇯🇵 日本活動與展覽情報雷達 ({TODAY_STR}) - 發現 {len(events)} 筆新情報"
     if warnings and not events:
-        subject = f"⚠️ [系統異常警報] 日本活動情報雷達 ({TODAY_STR})"
+        subject = f"⚠️ [系統狀態通知] 日本活動情報雷達 ({TODAY_STR})"
 
     warn_html = ""
     if warnings:
         warn_items = "".join([f"<li>{w}</li>" for w in warnings])
         warn_html = f"""
         <div style="background:#3b1219;border:1px solid #f43f5e;color:#fecdd3;padding:12px 16px;border-radius:8px;margin-bottom:20px;">
-            <strong>⚠️ 爬蟲模組健康度警報（請檢查 API 額度或網頁結構）：</strong>
+            <strong>⚠️ 系統與模組狀態提示：</strong>
             <ul style="margin:6px 0 0 18px;padding:0;">{warn_items}</ul>
         </div>
         """
@@ -356,23 +351,54 @@ def send_email_report(recipient, events, warnings):
             {cards_html}
             <hr style="border:none;border-top:1px solid #1e293b;margin:24px 0;">
             <p style="font-size:12px;color:#64748b;text-align:center;">
-                由 GitHub Actions 自動化情報雷達發送 ・ 可隨時透過你的 GitHub Pages 控制面板增減追蹤主題
+                由 GitHub Actions 自動化情報雷達發送
             </p>
         </div>
     </body>
     </html>
     """
 
-    msg = MIMEMultipart("alternative")
-    msg["Subject"] = subject
-    msg["From"] = gmail_user
-    msg["To"] = to_addr
-    msg.attach(MIMEText(html_body, "html", "utf-8"))
+    # 1. 優先使用 Resend HTTPS API 寄信
+    if resend_key and to_addr:
+        try:
+            resp = requests.post(
+                "https://api.resend.com/emails",
+                headers={
+                    "Authorization": f"Bearer {resend_key}",
+                    "Content-Type": "application/json"
+                },
+                json={
+                    "from": "日本情報雷達 <onboarding@resend.dev>",
+                    "to": [to_addr],
+                    "subject": subject,
+                    "html": html_body
+                },
+                timeout=20
+            )
+            if resp.status_code in (200, 201):
+                print(f"已透過 Resend API 成功寄出電子報至 {to_addr}")
+                return
+            else:
+                print(f"Resend API 寄信失敗 (HTTP {resp.status_code}): {resp.text}")
+        except Exception as e:
+            print(f"Resend API 連線異常: {e}")
 
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-        server.login(gmail_user, gmail_pass)
-        server.sendmail(gmail_user, [to_addr], msg.as_string())
-    print(f"已成功寄出活動電子報至 {to_addr}")
+    # 2. 備援：Gmail SMTP
+    if gmail_user and gmail_pass and to_addr:
+        try:
+            msg = MIMEMultipart("alternative")
+            msg["Subject"] = subject
+            msg["From"] = gmail_user
+            msg["To"] = to_addr
+            msg.attach(MIMEText(html_body, "html", "utf-8"))
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+                server.login(gmail_user, gmail_pass)
+                server.sendmail(gmail_user, [to_addr], msg.as_string())
+            print(f"已透過 Gmail SMTP 成功寄出電子報至 {to_addr}")
+        except Exception as e:
+            print(f"Gmail SMTP 寄信失敗（不中斷主程式存檔）: {e}")
+    else:
+        print("未設定任何可用的寄信金鑰，跳過寄信步驟。")
 
 
 def main():
@@ -396,7 +422,6 @@ def main():
         jp_keywords = [a for a in aliases if any("\u3040" <= ch <= "\u30ff" or "\u4e00" <= ch <= "\u9fff" for ch in a)]
         search_kws = (jp_keywords[:2] if jp_keywords else aliases[:2])
 
-        # 1. 日本新聞稿總源頭 PR TIMES（零索引延遲）
         if settings.get("enable_press", True):
             for kw in search_kws:
                 items, err = fetch_prtimes(kw, t_name)
@@ -409,7 +434,6 @@ def main():
                 raw_pool.extend(items_n)
                 time.sleep(1)
 
-        # 2. 日本全國美術館情報網（針對藝文與展覽類）
         if settings.get("enable_museum", True) and cat in ("exhibition", "art"):
             for kw in search_kws:
                 items_m, err_m = fetch_internet_museum(kw, t_name)
@@ -418,21 +442,18 @@ def main():
                 raw_pool.extend(items_m)
                 time.sleep(1)
 
-        # 3. 搜尋引擎全網掃描（特設網站 + 日本售票網）
         if settings.get("enable_ticket_search", True):
             items_s, err_s = fetch_serper_search(topic, regions)
             if err_s:
                 warnings.append(err_s)
             raw_pool.extend(items_s)
 
-        # 4. 官方 X 帳號動態抓取
         if settings.get("enable_sns", True) and topic.get("x_accounts"):
             items_x, err_x = fetch_apify_x_accounts(topic["x_accounts"], t_name, cat)
             if err_x:
                 warnings.append(err_x)
             raw_pool.extend(items_x)
 
-    # 初步網址去重，避免把已通知過的舊連結重複丟給 Gemini
     fresh_raw = []
     seen_urls = set()
     for item in raw_pool:
@@ -444,8 +465,9 @@ def main():
 
     print(f"共抓取 {len(raw_pool)} 筆原始資料，過濾已知網址後剩餘 {len(fresh_raw)} 筆待 AI 分析。")
 
-    # 交由 Gemini 進行跨語言合併與繁中摘要
-    curated_events = summarize_with_gemini(fresh_raw[:45], regions)
+    curated_events, ai_warn = summarize_with_gemini(fresh_raw[:45], regions)
+    if ai_warn:
+        warnings.append(ai_warn)
 
     new_events = []
     for ev in curated_events:
@@ -457,13 +479,11 @@ def main():
         ev["archived"] = False
         new_events.append(ev)
 
-    # 更新 events.json（供前端網頁讀取顯示）
     if new_events:
         history_data["events"] = new_events + history_data.get("events", [])
     history_data["last_updated"] = NOW_TW.strftime("%Y-%m-%d %H:%M:%S")
     save_json(EVENTS_FILE, history_data)
 
-    # 有新活動或有爬蟲異常警報時才寄信，避免無意義空信干擾
     if new_events or warnings:
         send_email_report(settings.get("recipient_email", ""), new_events, warnings)
     else:

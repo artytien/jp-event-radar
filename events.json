@@ -1,5 +1,75 @@
 {
-  "last_updated": "",
-  "events": []
+  "last_updated": "2026-12-08 04:53:02",
+  "events": [
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "title": "鋼之鍊金術師×黃泉使者展 愛知會場（鋼の錬金術師×黄泉のツガイ展 愛知会場）",
+      "status": "即將開賣",
+      "dates": "2027/02（詳細展期後續公布）",
+      "venue": "愛知縣名古屋市 / 名古屋PARCO 南館9F EVENT SPACE",
+      "ticket_tip": "⏳ 敬請留意後續售票解禁",
+      "summary": "慶祝《鋼之鍊金術師》生誕25週年與《黃泉使者》連載5週年，展出兩部作品精選原畫與新作周邊。",
+      "url": "https://prtimes.jp/main/html/rd/p/000004198.000003639.html",
+      "source": "PR TIMES 新聞稿 + 官方特設站",
+      "id": "c2a8a3c4b08ce9f0",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    },
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "title": "鋼之鍊金術師×黃泉使者展 大阪會場（鋼の錬金術師×黄泉のツガイ展）",
+      "status": "展覽進行中",
+      "dates": "2026/12/16～",
+      "venue": "大阪府大阪市 / 阪急梅田總店（阪急うめだ本店）",
+      "ticket_tip": "✅ 可現場購票或留意官方指定售票方式 / 詳見特設網站",
+      "summary": "12月16日起於大阪阪急梅田總店展開，推出新作周邊與聯名咖啡餐點。",
+      "url": "https://prtimes.jp/main/html/rd/p/000003573.000014431.html",
+      "source": "PR TIMES 新聞稿",
+      "id": "16b8e6fc9aca4347",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    },
+    {
+      "topic": "哥吉拉系列",
+      "title": "哥吉拉-0.0特別展（ゴジラ-0.0特別展）",
+      "status": "即將開賣",
+      "dates": "2026/12/12～2027/12/12",
+      "venue": "兵庫縣淡路市 / 二次元之森 哥吉拉迎擊作戰（ゴジラミュージアム）",
+      "ticket_tip": "✅ 可透過官方指定通路購票 / 園區套票入場",
+      "summary": "接續《哥吉拉-1.0》特別展，自12月12日起推出全新《哥吉拉-0.0》製作舞台幕後特別展。",
+      "url": "https://x.com/GODZILLA_AWAJI/status/2129486008345591917",
+      "source": "全網特設站 / 售票網",
+      "id": "faeb2d39225c6863",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "title": "動畫特攝檔案展『新世紀福音戰士』海老名會場（アニメ特撮アーカイブ展『新世紀エヴァンゲリオン』）",
+      "status": "即將開賣",
+      "dates": "2026/12/11開賣票券（展期請依官網公告）",
+      "venue": "神奈川縣海老名市 / 海老名丸伊（海老名マルイ）",
+      "ticket_tip": "✅ 可超商取票或海外購票（Lawson Ticket 販售），請透過 l-tike 購票",
+      "summary": "海老名會場門票於12月11日10:00起於 Lawson Ticket 開賣，展出豐富動畫與特攝珍貴資料。",
+      "url": "https://l-tike.com/event/mevent/?mid=800410",
+      "source": "全網特設站 / Lawson Ticket",
+      "id": "1ff7cd950691164c",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "title": "福音戰士30周年記念展「ALL OF EVANGELION」",
+      "status": "展覽進行中",
+      "dates": "2026/10/18～2027/01/11",
+      "venue": "大阪府大阪市（詳細場館請參考官方社群與售票網）",
+      "ticket_tip": "⚠️ 需留意活動售票網之海外驗證與購票限制",
+      "summary": "紀念《福音戰士》系列30週年大型紀念展，大阪盛大展出中，匯集歷代經典企劃與珍貴藏品。",
+      "url": "https://www.instagram.com/p/DgknDSIkedq/",
+      "source": "全網特設站 / 售票網",
+      "id": "1c2b6a28afcbe727",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    }
+  ]
 }
-

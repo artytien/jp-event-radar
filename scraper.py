@@ -198,7 +198,6 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
     for handle in x_accounts:
         handle_clean = handle.lstrip("@")
         try:
-            # 呼叫 Apify apidojo/tweet-scraper 同步抓取最近貼文
             api_url = f"https://api.apify.com/v2/acts/apidojo~tweet-scraper/run-sync-get-dataset-items?token={token}"
             payload = {
                 "startUrls": [f"https://x.com/{handle_clean}"],
@@ -215,7 +214,6 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
             for tw in tweets:
                 text = tw.get("full_text") or tw.get("text") or ""
                 tw_url = tw.get("url") or f"https://x.com/{handle_clean}"
-                # 過濾規則：必須包含網址或活動關鍵字，排除純轉推雜訊
                 if text.startswith("RT @"):
                     continue
                 has_link = "http" in text
@@ -234,7 +232,7 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
 
 
 def summarize_with_gemini(raw_items, regions):
-    """呼叫 Gemini API 進行跨語言同活動合併、雜訊過濾、購票門檻標記與繁體中文摘要"""
+    """呼叫 Gemini API 進行跨語言同活動合併、雜訊過濾、購票門檻標記與繁體中文摘要（含 503 自動重試與備援模型切換）"""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not raw_items:
         return []
@@ -272,20 +270,27 @@ def summarize_with_gemini(raw_items, regions):
 {json.dumps(raw_items, ensure_ascii=False)}
 """
 
-    try:
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                temperature=0.2
-            )
-        )
-        parsed = json.loads(response.text)
-        return parsed if isinstance(parsed, list) else []
-    except Exception as e:
-        print(f"Gemini 解析失敗: {e}")
-        return []
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.0-flash"]
+    for model_name in models_to_try:
+        for attempt in range(2):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.2
+                    )
+                )
+                parsed = json.loads(response.text)
+                print(f"Gemini ({model_name}) 解析成功，共萃取出 {len(parsed)} 筆新活動。")
+                return parsed if isinstance(parsed, list) else []
+            except Exception as e:
+                print(f"Gemini ({model_name}) 第 {attempt + 1} 次嘗試失敗: {e}")
+                time.sleep(5 * (attempt + 1))
+
+    print("所有 Gemini 備援模型皆暫時無法回應，本次跳過 AI 摘要。")
+    return []
 
 
 def send_email_report(recipient, events, warnings):
@@ -388,7 +393,6 @@ def main():
         t_name = topic.get("name", "未命名主題")
         cat = topic.get("category", "exhibition")
         aliases = topic.get("aliases", [])
-        # 優先取日文或前兩個代表性關鍵字做站內直抓，避免過度請求
         jp_keywords = [a for a in aliases if any("\u3040" <= ch <= "\u30ff" or "\u4e00" <= ch <= "\u9fff" for ch in a)]
         search_kws = (jp_keywords[:2] if jp_keywords else aliases[:2])
 

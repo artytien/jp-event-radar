@@ -1,4 +1,47 @@
 {
-  "last_updated": "",
-  "events": []
+  "last_updated": "2026-12-08 17:42:52",
+  "events": [
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "title": "鋼之鍊金術師 × 黃泉使者展 愛知會場（鋼の錬金術師×黄泉のツガイ展 愛知会場）",
+      "status": "即將開賣",
+      "dates": "2026/12/16～2027/02",
+      "venue": "愛知縣名古屋市 名古屋PARCO 南館9F EVENT SPACE",
+      "ticket_tip": "⏳ 敬請留意後續售票解禁",
+      "summary": "歡慶鋼鍊生誕25週年與黃泉使者連載5週年，展出荒川弘老師兩部作品世界觀與300件以上珍貴展品，並贈送隨機特典卡。",
+      "url": "https://prtimes.jp/main/html/rd/p/000004198.000003639.html",
+      "source": "PR TIMES 新聞稿 + 全網特設站",
+      "id": "8405e6c0e6872738",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    },
+    {
+      "topic": "哥吉拉系列",
+      "title": "哥吉拉-0.0特別展（ゴジラ-0.0特別展）",
+      "status": "即將開賣",
+      "dates": "2026/12/12～2027/12/12",
+      "venue": "兵庫縣淡路市 二次元之森（ゴジラ迎撃作戦）",
+      "ticket_tip": "✅ 可透過 asoview.com 預約購票",
+      "summary": "接續前作特展，12月12日起重磅開幕「哥吉拉-0.0特別展」，帶領遊客深入最新作製作舞台與歷代哥吉拉歷史。",
+      "url": "https://asoview.com/",
+      "source": "官方 X + asoview.com 售票網",
+      "id": "030e07291f29d862",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "title": "動畫特撮檔案展《新世紀福音戰士》海老名會場（アニメ特撮アーカイブ展『新世紀エヴァンゲリオン』海老名会場）",
+      "status": "即將開賣",
+      "dates": "2026/12/11起售票 / 展期詳見官網",
+      "venue": "神奈川縣海老名市 海老名丸井（海老名マルイ）",
+      "ticket_tip": "✅ 可超商取票或海外購票（Lawson Ticket 販售）",
+      "summary": "神獸級動畫企劃《新世紀福音戰士》動畫特撮檔案展移師海老名丸井，門票將於12月11日 10:00 於 Lawson Ticket 開賣。",
+      "url": "https://l-tike.com/event/mevent/?mid=800410",
+      "source": "Lawson Ticket + 官方 X",
+      "id": "b6ade49126783308",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    }
+  ]
 }

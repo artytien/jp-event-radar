@@ -2,9 +2,7 @@ name: 日本活動與特展自動情報雷達
 
 on:
   schedule:
-    # 每天台灣時間 18:00 (UTC 10:00) 自動執行
     - cron: '0 10 * * *'
-  # 允許從 GitHub 網頁或手機管理介面一鍵手動觸發
   workflow_dispatch:
 
 permissions:
@@ -31,6 +29,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
         run: python scraper.py

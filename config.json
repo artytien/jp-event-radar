@@ -17,6 +17,17 @@
   },
   "topics": [
     {
+      "id": "topic-1796737453095",
+      "name": "Ado",
+      "category": "music",
+      "aliases": [
+        "Ado"
+      ],
+      "x_accounts": [],
+      "exclude": [],
+      "enabled": true
+    },
+    {
       "id": "arakawa_hiromu",
       "name": "荒川弘作品（鋼鍊 / 黃泉使者）",
       "category": "exhibition",

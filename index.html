@@ -1,1413 +1,889 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW" class="dark">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>日本活動・展覽情報雷達</title>
-  <!-- 載入 Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入台灣繁體中文最佳化字體 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Noto Sans TC', 'Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <title>日本活動與特展情報雷達</title>
   <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-border: #22304d;
+      --input-bg: #090e1a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Noto Sans TC', 'Inter', sans-serif;
-      background-color: #090d16;
-      color: #e2e8f0;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0 0 84px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      line-height: 1.5;
     }
-    /* 隱藏橫向捲軸但保留手機滑動功能 */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: radial-gradient(circle, #1e3a8a 0%, #0f172a 100%);
+      border: 1px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent); font-weight: bold; flex-shrink: 0;
     }
-    /* 底部安全區域留白 */
-    .pb-safe {
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    .brand-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-line { font-size: 12px; color: var(--warning); display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .status-line.online { color: var(--success); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
     }
-    /* 自訂深色捲軸 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--card-border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    main { max-width: 720px; margin: 0 auto; padding: 14px 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
+    .card-header {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 16px; font-weight: 700; margin-bottom: 8px;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
+    .pill-bar { width: 4px; height: 18px; border-radius: 4px; background: var(--accent); }
+    .desc { font-size: 13px; color: var(--muted); margin: 0 0 14px 0; }
+
+    .banner {
+      padding: 11px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none;
     }
+    .banner.show { display: block; }
+    .banner.info { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+    .banner.error { background: rgba(127, 29, 29, 0.5); border: 1px solid var(--danger); color: #fecaca; }
+    .banner.success { background: rgba(6, 78, 59, 0.5); border: 1px solid var(--success); color: #a7f3d0; }
+
+    label { display: block; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="email"], select {
+      width: 100%; background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 11px 12px; color: var(--text); font-size: 14px;
+      margin-bottom: 12px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .input-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+    .input-row input { margin-bottom: 0; flex: 1; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1; min-width: 130px; }
+
+    /* 篩選列與統計 */
+    .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--card-border); color: var(--muted);
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
+
+    /* 活動情報卡片 */
+    .event-card {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 14px; padding: 15px; margin-bottom: 12px;
+    }
+    .event-card.archived { opacity: 0.55; }
+    .ev-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 6px; gap: 8px;
+    }
+    .ev-badge {
+      background: rgba(99, 102, 241, 0.2); color: #c7d2fe;
+      padding: 2px 8px; border-radius: 6px; font-size: 11px; white-space: nowrap;
+    }
+    .ev-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #f8fafc; }
+    .ev-info { font-size: 13px; color: #cbd5e1; line-height: 1.65; }
+    .ev-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .ev-actions a { text-decoration: none; flex: 1; }
+
+    /* 追蹤主題卡片 */
+    .topic-item {
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .topic-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .topic-name { font-weight: 700; font-size: 15px; }
+    .tag {
+      display: inline-block; background: #1e293b; color: #cbd5e1;
+      font-size: 11px; padding: 2px 8px; border-radius: 6px; margin: 2px 4px 2px 0;
+    }
+
+    /* 地區勾選 */
+    .region-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .region-opt {
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 8px; padding: 8px; font-size: 13px; text-align: center; cursor: pointer;
+    }
+    .region-opt.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); color: var(--accent); font-weight: 600; }
+
+    pre {
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 12px; font-size: 12px; color: #cbd5e1;
+      overflow-x: auto; max-height: 220px; margin: 10px 0 0 0;
+    }
+
+    /* 底部導覽列 */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--card-border);
+      display: flex; height: 64px;
+    }
+    .nav-btn {
+      flex: 1; background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 18px; }
   </style>
 </head>
-<body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body>
 
-  <!-- ==================== 頂部固定導覽列 ==================== -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 shadow-lg shadow-black/20">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <!-- 左側品牌標誌與連線狀態 -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-emerald-500 p-[1px] shadow-md shadow-indigo-500/20">
-          <div class="w-full h-full bg-slate-950 rounded-[15px] flex items-center justify-center text-indigo-400">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>
-            </svg>
-          </div>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base font-bold text-white tracking-wide truncate">日本情報追蹤雷達</h1>
-          <button type="button" onclick="switchTab('settings')" id="connection-badge" class="flex items-center gap-1.5 text-xs font-medium text-amber-400 mt-0.5 hover:opacity-80 transition truncate">
-            <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-            <span id="connection-text" class="truncate">本機預覽模式（點擊設定雲端）</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 右側立即觸發掃描按鈕 -->
-      <button type="button" id="btn-trigger-scan" onclick="triggerCloudScan()" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition-all">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-        </svg>
-        <span>立即執行掃描</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- 全域浮動提示訊息容器 (取代系統預設警告窗) -->
-  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
-
-  <!-- ==================== 主畫面內容區域 ==================== -->
-  <main class="max-w-3xl mx-auto px-4 pt-4 pb-safe">
-
-    <!-- ==================== 分頁一：情報看板 ==================== -->
-    <section id="tab-events" class="space-y-4">
-      <!-- 類型與狀態篩選列 -->
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 space-y-2.5">
-        <!-- 類型篩選膠囊 -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button type="button" onclick="setTypeFilter('all')" data-type-filter="all" class="type-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition">
-            全部類型 (<span id="count-unread">0</span>)
-          </button>
-          <button type="button" onclick="setTypeFilter('exhibition')" data-type-filter="exhibition" class="type-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700/70 hover:bg-slate-800 transition">
-            🎨 展覽 / 快閃店
-          </button>
-          <button type="button" onclick="setTypeFilter('artist')" data-type-filter="artist" class="type-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700/70 hover:bg-slate-800 transition">
-            🎤 演唱會 / 演出
-          </button>
-        </div>
-
-        <!-- 狀態切換與重新整理列 -->
-        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
-          <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            <button type="button" onclick="setStatusFilter('unread')" id="status-btn-unread" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-emerald-400 transition">
-              未讀情報
-            </button>
-            <button type="button" onclick="setStatusFilter('archived')" id="status-btn-archived" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition">
-              已封存 (<span id="count-archived">0</span>)
-            </button>
-          </div>
-
-          <button type="button" onclick="syncFromGitHub(true)" class="flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300 px-2 py-1.5 rounded-lg hover:bg-slate-800/60 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            <span>重新整理</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 情報卡片清單容器 -->
-      <div id="events-list" class="space-y-3.5"></div>
-    </section>
-
-    <!-- ==================== 分頁二：追蹤清單 ==================== -->
-    <section id="tab-topics" class="hidden space-y-4">
-      <!-- 新增追蹤主題大按鈕 -->
-      <button type="button" onclick="openTopicModal()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-950/50 flex items-center justify-center gap-2 transition-all">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>＋ 新增追蹤主題</span>
-      </button>
-
-      <!-- 雲端未同步提示橫幅 -->
-      <div id="unsaved-banner" class="hidden sticky top-20 z-20 bg-amber-950/95 border border-amber-500/60 rounded-2xl p-3.5 shadow-xl flex items-center justify-between gap-3 backdrop-blur-md">
-        <div class="flex items-center gap-2 text-amber-200 text-xs font-semibold">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping shrink-0"></span>
-          <span>追蹤清單已修改，尚未同步至雲端設定檔。</span>
-        </div>
-        <button type="button" onclick="saveConfigToGitHub()" id="btn-save-config" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition">
-          儲存並同步
-        </button>
-      </div>
-
-      <!-- 說明提示 -->
-      <div class="flex items-center justify-between px-1 text-xs text-slate-400">
-        <span>系統會自動將每個主題的多語言別名合併搜尋</span>
-        <span id="topics-total-badge" class="font-semibold text-indigo-400">共 0 項主題</span>
-      </div>
-
-      <!-- 主題卡片列表容器 -->
-      <div id="topics-list" class="space-y-3.5"></div>
-    </section>
-
-    <!-- ==================== 分頁三：系統設定 ==================== -->
-    <section id="tab-settings" class="hidden space-y-4">
-      <!-- 區塊 1：GitHub 雲端倉庫連線設定 -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-md">
-        <div>
-          <h2 class="text-base font-bold text-white flex items-center gap-2">
-            <span class="w-2 h-5 rounded-full bg-indigo-500"></span>
-            <span>倉庫雲端同步設定</span>
-          </h2>
-          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-            綁定後可直接在手機上修改追蹤清單並寫入儲存庫內的設定檔。你的授權金鑰只會保存在本機瀏覽器中，不會外傳。
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">帳號名稱（擁有者）</label>
-            <input type="text" id="cfg-owner" placeholder="例如：artytien" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">儲存庫名稱</label>
-            <input type="text" id="cfg-repo" placeholder="例如：jp-event-radar" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">分支名稱</label>
-            <input type="text" id="cfg-branch" value="main" placeholder="預設為 main" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">細粒度個人存取權杖（存取金鑰）</label>
-            <div class="relative">
-              <input type="password" id="cfg-token" placeholder="請貼上具備讀寫權限的個人存取金鑰" class="w-full pl-3.5 pr-16 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
-              <button type="button" onclick="toggleTokenVisibility()" id="btn-toggle-token" class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
-                顯示
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-1 flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="saveGitHubCredentials()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">
-            測試連線並同步
-          </button>
-          <button type="button" onclick="clearGitHubCredentials()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
-            切換回本機預覽模式
-          </button>
-        </div>
-      </div>
-
-      <!-- 區塊 2：AI 譯名助手金鑰設定 -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3.5 shadow-md">
-        <div>
-          <h2 class="text-base font-bold text-white flex items-center gap-2">
-            <span class="w-2 h-5 rounded-full bg-emerald-500"></span>
-            <span>✨ 智慧多語言譯名助手（選填）</span>
-          </h2>
-          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-            填入你的免費人工智慧金鑰後，新增冷門動漫或獨立歌手時可即時產生官方日文片假名與英文縮寫。若未填寫，系統仍會自動啟用內建的常用日本作品譯名庫。
-          </p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1.5">人工智慧服務金鑰（僅存於本機）</label>
-          <input type="password" id="cfg-gemini-key" placeholder="請貼上人工智慧服務金鑰" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
-        </div>
-
-        <button type="button" onclick="saveGeminiKey()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-          儲存譯名助手金鑰
-        </button>
-      </div>
-
-      <!-- 區塊 3：匯出與檢視設定檔 -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3.5 shadow-md">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <span class="w-2 h-5 rounded-full bg-violet-500"></span>
-              <span>匯出 / 檢視設定檔內容</span>
-            </h2>
-            <p class="text-xs text-slate-400 mt-1">供後端排程程式讀取的完整結構化設定資料</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="copyConfigJson()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
-              一鍵複製內容
-            </button>
-            <button type="button" onclick="downloadConfigJson()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
-              下載設定檔
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 max-h-60 overflow-y-auto">
-          <pre id="settings-json-preview" class="text-xs text-emerald-300 font-mono whitespace-pre-wrap break-all leading-relaxed"></pre>
-        </div>
-      </div>
-
-      <!-- 區塊 4：重置預設展示資料 -->
-      <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between gap-3">
-        <div>
-          <h3 class="text-xs font-bold text-slate-300">重置本機預覽範例資料</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">將復原預設的哥吉拉、福音戰士、tuki. 範例主題與活動情報</p>
-        </div>
-        <button type="button" onclick="resetDemoData()" class="shrink-0 px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/60 text-rose-300 text-xs font-bold transition">
-          重置範例資料
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==================== 底部固定導覽列 ==================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 pb-[env(safe-area-inset-bottom)]">
-    <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
-      <button type="button" onclick="switchTab('events')" id="nav-events" class="nav-btn flex flex-col items-center justify-center gap-1 text-indigo-400 font-bold transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span class="text-xs">情報看板</span>
-      </button>
-
-      <button type="button" onclick="switchTab('topics')" id="nav-topics" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 font-medium transition">
-        <span id="nav-dirty-dot" class="hidden absolute top-2.5 right-[32%] w-2 h-2 rounded-full bg-amber-400"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-        <span class="text-xs">追蹤清單</span>
-      </button>
-
-      <button type="button" onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 font-medium transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span class="text-xs">系統設定</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ==================== 彈出視窗：新增 / 編輯追蹤主題 ==================== -->
-  <div id="topic-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <!-- 彈窗標題列 -->
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-        <h3 id="modal-title" class="text-base font-bold text-white">新增追蹤主題</h3>
-        <button type="button" onclick="closeTopicModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-800 hover:text-white transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <!-- 彈窗表單內容 -->
-      <div class="p-5 overflow-y-auto space-y-4">
-        <input type="hidden" id="edit-topic-index" />
-
-        <!-- 主題名稱與分類 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">主題名稱（繁體中文）*</label>
-            <input type="text" id="input-topic-name" placeholder="例如：哥吉拉系列、tuki." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">追蹤分類</label>
-            <select id="input-topic-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
-              <option value="exhibition">🎨 IP 展覽 / 快閃店</option>
-              <option value="artist">🎤 藝人 / 演唱會</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 多語言搜尋別名 -->
-        <div class="bg-slate-950/90 p-3.5 rounded-2xl border border-slate-800 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <label class="text-xs font-bold text-indigo-300">多語言搜尋別名（中 / 日 / 英）</label>
-            <button type="button" onclick="autoGenerateAliases()" id="btn-ai-alias" class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-200 text-xs font-bold transition">
-              <span>✨ 自動補齊中日英譯名</span>
-            </button>
-          </div>
-          <div id="modal-aliases-tags" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
-          <div class="flex gap-2">
-            <input type="text" id="input-new-alias" placeholder="輸入日文片假名或英文後按新增..." onkeypress="if(event.key==='Enter'){event.preventDefault(); addModalTag('aliases');}" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
-            <button type="button" onclick="addModalTag('aliases')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">新增</button>
-          </div>
-        </div>
-
-        <!-- 官方社群帳號 -->
-        <div class="space-y-2">
-          <label class="block text-xs font-bold text-slate-300">監控官方 X 帳號（選填）</label>
-          <div id="modal-accounts-tags" class="flex flex-wrap gap-1.5"></div>
-          <div class="flex gap-2">
-            <input type="text" id="input-new-account" placeholder="輸入官方帳號，例如：@godzilla_jp" onkeypress="if(event.key==='Enter'){event.preventDefault(); addModalTag('accounts');}" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
-            <button type="button" onclick="addModalTag('accounts')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">新增</button>
-          </div>
-        </div>
-
-        <!-- 排除雜訊關鍵字 -->
-        <div class="space-y-2">
-          <label class="block text-xs font-bold text-slate-300">排除雜訊關鍵字（過濾轉賣或純玩具廣告）</label>
-          <div id="modal-exclude-tags" class="flex flex-wrap gap-1.5"></div>
-          <div class="flex gap-2">
-            <input type="text" id="input-new-exclude" placeholder="例如：二手、轉賣、公仔開箱" onkeypress="if(event.key==='Enter'){event.preventDefault(); addModalTag('exclude');}" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
-            <button type="button" onclick="addModalTag('exclude')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">新增</button>
-          </div>
-        </div>
-
-        <!-- 監控管道勾選 -->
-        <div class="space-y-2">
-          <label class="block text-xs font-bold text-slate-300">啟用監控管道</label>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-950/40">
-              <input type="checkbox" id="src-sns" checked class="accent-indigo-500 rounded" />
-              <span class="font-semibold text-slate-200">官方社群動態</span>
-            </label>
-            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-950/40">
-              <input type="checkbox" id="src-press" checked class="accent-indigo-500 rounded" />
-              <span class="font-semibold text-slate-200">日本新聞稿媒體</span>
-            </label>
-            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-950/40">
-              <input type="checkbox" id="src-web" checked class="accent-indigo-500 rounded" />
-              <span class="font-semibold text-slate-200">特設網站與售票網</span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- 彈窗底部按鈕 -->
-      <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-950 flex items-center justify-end gap-2.5">
-        <button type="button" onclick="closeTopicModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">取消</button>
-        <button type="button" onclick="saveTopicFromModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md transition">確定儲存</button>
+<header>
+  <div class="brand">
+    <div class="logo">◎</div>
+    <div style="min-width:0;">
+      <div class="brand-title">日本情報追蹤雷達</div>
+      <div id="connStatus" class="status-line" onclick="switchTab('settings')">
+        <span class="dot"></span>
+        <span id="connStatusText">本機預覽模式（點擊設定雲端）</span>
       </div>
     </div>
   </div>
+  <button id="triggerScanBtn" class="btn btn-primary btn-sm" onclick="triggerWorkflow()">⚡ 立即執行掃描</button>
+</header>
 
-  <script>
-    // ==================== 預設展示資料 (繁體中文介面 + 台灣慣用語) ====================
-    const DEFAULT_CONFIG = {
-      updated_at: new Date().toISOString(),
-      topics: [
-        {
-          id: "godzilla",
-          name: "哥吉拉系列",
-          category: "exhibition",
-          aliases: ["哥吉拉", "ゴジラ", "Godzilla", "ゴジラ博"],
-          x_accounts: ["godzilla_jp"],
-          exclude: ["二手", "轉賣", "公仔開箱", "一番くじ"],
-          sources: ["sns", "press", "web"],
-          enabled: true
-        },
-        {
-          id: "eva",
-          name: "新世紀福音戰士 (EVA)",
-          category: "exhibition",
-          aliases: ["EVA", "EVANGELION", "福音戰士", "新世紀福音戰士", "エヴァンゲリオン", "エヴァ"],
-          x_accounts: ["evangelion_co", "eva_information"],
-          exclude: ["轉賣", "柏青哥"],
-          sources: ["sns", "press", "web"],
-          enabled: true
-        },
-        {
-          id: "tuki",
-          name: "tuki.",
-          category: "artist",
-          aliases: ["tuki.", "ツキ"],
-          x_accounts: ["tuki_music_"],
-          exclude: ["轉賣"],
-          sources: ["sns", "press", "web"],
-          enabled: true
-        }
-      ]
-    };
+<main>
+  <div id="globalBanner" class="banner"></div>
 
-    const DEFAULT_EVENTS = [
+  <!-- 分頁 1：情報看板 -->
+  <section id="tab-board" class="tab-panel active">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-size:12px;color:var(--muted);" id="lastUpdatedText">最後更新：尚未同步</div>
+      <button class="btn btn-secondary btn-sm" onclick="syncFromGitHub(true)">🔄 重新整理</button>
+    </div>
+
+    <div class="filter-bar" id="topicFilterBar">
+      <div class="chip active" onclick="setFilter('ALL', this)">全部情報</div>
+      <div class="chip" onclick="setFilter('ACTIVE', this)">未封存</div>
+      <div class="chip" onclick="setFilter('ARCHIVED', this)">已封存</div>
+    </div>
+
+    <div id="eventsContainer"></div>
+  </section>
+
+  <!-- 分頁 2：追蹤清單 -->
+  <section id="tab-topics" class="tab-panel">
+    <div class="card">
+      <div class="card-header"><span class="pill-bar"></span>新增追蹤主題</div>
+      <label>主題名稱（例：哥吉拉、tuki.、新世紀福音戰士）</label>
+      <input type="text" id="newTopicName" placeholder="輸入作品、展覽或歌手名稱" />
+
+      <label>情報分類</label>
+      <select id="newTopicCategory">
+        <option value="exhibition">展覽 / 快閃店 / 聯名活動</option>
+        <option value="music">演唱會 / 音樂祭 / 歌手巡演</option>
+        <option value="art">美術館 / 博物館特展</option>
+      </select>
+
+      <label>搜尋別名關鍵字（逗號分隔，建議包含日文原名）</label>
+      <div class="input-row">
+        <input type="text" id="newTopicAliases" placeholder="例：ゴジラ, GODZILLA" />
+        <button class="btn btn-secondary btn-sm" onclick="autoGenerateAliases()">✨ 智慧譯名</button>
+      </div>
+
+      <label>官方 X (Twitter) 帳號（選填，逗號分隔）</label>
+      <input type="text" id="newTopicX" placeholder="例：@godzilla_jp, @tuki_music_" />
+
+      <label>排除關鍵字（選填，過濾模型公仔或舊作雜訊）</label>
+      <input type="text" id="newTopicExclude" placeholder="例：フィギュア, 一番くじ" />
+
+      <button class="btn btn-primary" style="width:100%;" onclick="addTopic()">＋ 新增主題並同步至雲端</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="pill-bar"></span>偏好的日本活動地區（加權提示）</div>
+      <div class="region-grid" id="regionGrid"></div>
+
+      <label>電子報接收信箱（Resend 免費版請填註冊信箱）</label>
+      <input type="email" id="recipientEmail" placeholder="sheutss@gmail.com" />
+
+      <button class="btn btn-success" style="width:100%;" onclick="saveConfigToGitHub()">💾 儲存地區與信箱設定</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="pill-bar"></span>目前已追蹤主題清單</div>
+      <div id="topicsListContainer"></div>
+    </div>
+  </section>
+
+  <!-- 分頁 3：系統設定 -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="card">
+      <div class="card-header"><span class="pill-bar"></span>倉庫雲端同步設定</div>
+      <p class="desc">綁定後可直接在手機上修改追蹤清單並寫入儲存庫內的設定檔。你的授權金鑰只會保存在本機瀏覽器中，不會外傳。</p>
+
+      <div id="syncBanner" class="banner"></div>
+
+      <label>帳號名稱（擁有者）</label>
+      <input type="text" id="ghOwner" placeholder="例如：artytien" />
+
+      <label>儲存庫名稱</label>
+      <input type="text" id="ghRepo" placeholder="例如：jp-event-radar" />
+
+      <label>分支名稱</label>
+      <input type="text" id="ghBranch" value="main" />
+
+      <label>細粒度個人存取權杖（存取金鑰）</label>
+      <div class="input-row">
+        <input type="password" id="ghToken" placeholder="請貼上具備讀寫權限的個人存取金鑰" />
+        <button class="btn btn-secondary btn-sm" onclick="toggleTokenVis()">顯示</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="connectAndSync()">測試連線並同步</button>
+        <button class="btn btn-secondary" onclick="disconnectCloud()">切換回本機預覽模式</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="pill-bar"></span>✨ 智慧多語言譯名助手（選填）</div>
+      <p class="desc">填入你的免費人工智慧金鑰後，新增冷門動漫或獨立歌手時可即時產生官方日文片假名與英文縮寫。若未填寫，系統仍會自動啟用內建的常用日本作品譯名庫。</p>
+      <label>人工智慧服務金鑰（僅存於本機）</label>
+      <input type="password" id="geminiKeyInput" placeholder="請貼上人工智慧服務金鑰" />
+      <button class="btn btn-success" onclick="saveGeminiKey()">儲存譯名助手金鑰</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="pill-bar"></span>匯出 / 檢視設定檔內容</div>
+      <p class="desc">供後端排程程式讀取的完整結構化設定資料</p>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="copyConfigJson()">一鍵複製內容</button>
+        <button class="btn btn-primary" onclick="downloadConfigJson()">下載設定檔</button>
+      </div>
+      <pre id="configPreviewBox">{}</pre>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-board" onclick="switchTab('board')">
+    <span class="nav-icon">🗓️</span>
+    <span>情報看板</span>
+  </button>
+  <button class="nav-btn" id="nav-topics" onclick="switchTab('topics')">
+    <span class="nav-icon">🏷️</span>
+    <span>追蹤清單</span>
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+    <span class="nav-icon">⚙️</span>
+    <span>系統設定</span>
+  </button>
+</nav>
+
+<script>
+  const ALL_REGIONS = ["東京", "大阪", "京都", "名古屋", "福岡", "熊本", "札幌", "仙台", "橫濱"];
+
+  const BUILTIN_ALIASES = {
+    "哥吉拉": ["ゴジラ", "GODZILLA"],
+    "新世紀福音戰士": ["エヴァンゲリオン", "EVANGELION", "エヴァ"],
+    "鋼之鍊金術師": ["鋼の錬金術師", "FULLMETAL ALCHEMIST", "ハガレン"],
+    "黃泉使者": ["黄泉のツガイ", "Yomi no Tsugai"],
+    "黑暗集會": ["ダークギャザリング", "Dark Gathering"],
+    "tuki.": ["tuki.", "晩餐歌"],
+    "吉伊卡哇": ["ちいかわ", "CHIIKAWA"],
+    "進擊的巨人": ["進撃の巨人", "Attack on Titan"],
+    "咒術迴戰": ["呪術廻戦", "Jujutsu Kaisen"],
+    "葬送的芙莉蓮": ["葬送のフリーレン", "Frieren"]
+  };
+
+  const DEFAULT_CONFIG = {
+    settings: {
+      recipient_email: "",
+      regions: ["東京", "大阪", "福岡", "熊本"],
+      enable_press: true,
+      enable_museum: true,
+      enable_ticket_search: true,
+      enable_sns: true
+    },
+    topics: [
       {
-        id: "evt-101",
-        topic_id: "godzilla",
-        topic_name: "哥吉拉系列",
+        id: "topic-default-1",
+        name: "鋼之鍊金術師",
         category: "exhibition",
-        status: "展覽開催決定",
-        title_zh: "哥吉拉博覽會 2026 大阪巡迴特展正式公開，展出歷代拍攝戲服與大型特攝模型",
-        title_jp: "ゴジラ博 in 大阪 開催決定！歴代スーツ・ジオラマ特別展示",
-        date_text: "2026年12月18日（五）～ 2027年1月11日（一）",
-        venue: "大丸梅田店 13樓 特設會場（大阪府大阪市）",
-        sources: ["官方 X 雷達", "PR TIMES 新聞稿"],
-        ticket_note: "✅ 無需抽票可直接入場（超商預售票與現場當日券同步販售）",
-        ticket_level: "easy",
-        url: "https://prtimes.jp/",
-        discovered_at: "今天 18:02",
-        archived: false
-      },
-      {
-        id: "evt-102",
-        topic_id: "eva",
-        topic_name: "新世紀福音戰士 (EVA)",
-        category: "exhibition",
-        status: "快閃店整理券",
-        title_zh: "EVANGELION 30週年紀念快閃商店登陸澀谷 PARCO，首三日採線上預約入場",
-        title_jp: "エヴァンゲリオン 30th POP UP SHOP in SHIBUYA PARCO",
-        date_text: "2026年12月5日（六）～ 12月25日（五）",
-        venue: "澀谷 PARCO 5樓 特設空間（東京都澀谷區）",
-        sources: ["官方 X 雷達", "全網特設站"],
-        ticket_note: "⚠️ 開幕前三天需提前至線上預約免費入場整理券，第四天起自由入場",
-        ticket_level: "warn",
-        url: "https://www.evangelion.co.jp/",
-        discovered_at: "昨天 18:05",
-        archived: false
-      },
-      {
-        id: "evt-103",
-        topic_id: "tuki",
-        topic_name: "tuki.",
-        category: "artist",
-        status: "先行抽選受付中",
-        title_zh: "tuki. 首次日本全國 ZEPP 巡迴演唱會，官方最速先行抽選正式開放登記",
-        title_jp: "tuki. 1st Zepp Tour オフィシャル最速先行抽選受付開始",
-        date_text: "抽選登記截止：2026年12月2日（三）23:59（日本時間）",
-        venue: "東京 Zepp Haneda / 大阪 Zepp Osaka Bayside 等全國 5 都市",
-        sources: ["官方 X 雷達", "e+ 售票網"],
-        ticket_note: "⚠️ e+ 電子票券（需日本手機門號簡訊驗證，建議留意海外售票公告）",
-        ticket_level: "warn",
-        url: "https://eplus.jp/",
-        discovered_at: "2 天前",
-        archived: false
-      },
-      {
-        id: "evt-104",
-        topic_id: "eva",
-        topic_name: "新世紀福音戰士 (EVA)",
-        category: "exhibition",
-        status: "巡迴加場情報",
-        title_zh: "新世紀福音戰士大博覽會 福岡場早鳥特典套票開賣，附限定壓克力立牌",
-        title_jp: "エヴァンゲリオン大博覧会 福岡会場 前売券発売開始",
-        date_text: "2027年1月16日（六）～ 2月14日（日）",
-        venue: "博多阪急 8樓 催場（福岡縣福岡市）",
-        sources: ["PR TIMES 新聞稿", "全網特設站"],
-        ticket_note: "✅ 可於日本各大超商機台直接購票取票",
-        ticket_level: "easy",
-        url: "https://l-tike.com/",
-        discovered_at: "4 天前",
-        archived: false
+        aliases: ["鋼の錬金術師", "鋼之鍊金術師"],
+        x_accounts: [],
+        exclude: ["フィギュア"],
+        enabled: true
       }
-    ];
+    ]
+  };
 
-    // 內建常用日本作品與藝人離線譯名庫（無金鑰時自動啟用）
-    const OFFLINE_ALIAS_LIBRARY = {
-      "哥吉拉": ["哥吉拉", "ゴジラ", "Godzilla", "ゴジラ博"],
-      "福音戰士": ["EVA", "EVANGELION", "福音戰士", "新世紀福音戰士", "エヴァンゲリオン", "エヴァ"],
-      "新世紀福音戰士": ["EVA", "EVANGELION", "福音戰士", "新世紀福音戰士", "エヴァンゲリオン", "エヴァ"],
-      "鬼滅之刃": ["鬼滅之刃", "鬼滅の刃", "Demon Slayer", "Kimetsu no Yaiba"],
-      "咒術迴戰": ["咒術迴戰", "呪術廻戦", "Jujutsu Kaisen"],
-      "吉卜力": ["吉卜力", "宮崎駿", "スタジオジブリ", "Studio Ghibli", "ジブリパーク"],
-      "宮崎駿": ["吉卜力", "宮崎駿", "スタジオジブリ", "Studio Ghibli"],
-      "吉伊卡哇": ["吉伊卡哇", "ちいかわ", "Chiikawa"],
-      "進擊的巨人": ["進擊的巨人", "進撃の巨人", "Attack on Titan"],
-      "初音未來": ["初音未來", "初音ミク", "Hatsune Miku", "マジカルミライ"],
-      "寶可夢": ["寶可夢", "ポケモン", "Pokemon", "Pokémon"],
-      "鋼彈": ["鋼彈", "高達", "ガンダム", "GUNDAM"],
-      "海賊王": ["海賊王", "航海王", "ワンピース", "ONE PIECE"],
-      "名偵探柯南": ["名偵探柯南", "名探偵コナン", "Detective Conan"],
-      "排球少年": ["排球少年", "ハイキュー!!", "HAIKYU"],
-      "芙莉蓮": ["葬送的芙莉蓮", "葬送のフリーレン", "Frieren"],
-      "間諜家家酒": ["間諜家家酒", "SPY×FAMILY", "スパイファミリー"],
-      "米津玄師": ["米津玄師", "Kenshi Yonezu", "ハチ"],
-      "YOASOBI": ["YOASOBI", "ヨアソビ", "Ayase", "ikura"],
-      "Ado": ["Ado", "アド"],
-      "藤井風": ["藤井風", "Fujii Kaze"],
-      "Vaundy": ["Vaundy", "バウンディ"],
-      "King Gnu": ["King Gnu", "キングヌー"],
-      "Aimyon": ["愛繆", "あいみょん", "Aimyon"],
-      "愛繆": ["愛繆", "あいみょん", "Aimyon"],
-      "Official鬍男dism": ["Official鬍男dism", "Official髭男dism", "ヒゲダン"],
-      "綠黃色社會": ["綠黃色社會", "緑黄色社会", "Ryokuoushoku Shakai"]
-    };
+  let state = {
+    gh: { owner: "", repo: "", branch: "main", token: "" },
+    geminiKey: "",
+    config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+    configSha: null,
+    events: [],
+    eventsSha: null,
+    lastUpdated: "",
+    filter: "ALL"
+  };
 
-    // ==================== 全域狀態管理 ====================
-    let state = {
-      activeTab: 'events',
-      typeFilter: 'all',
-      statusFilter: 'unread',
-      config: null,
-      events: [],
-      isDirty: false,
-      gh: {
-        owner: '',
-        repo: '',
-        branch: 'main',
-        token: ''
-      },
-      geminiKey: '',
-      modalDraft: {
-        aliases: [],
-        accounts: [],
-        exclude: []
-      }
-    };
+  function showBanner(elId, msg, type = "info") {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.textContent = msg;
+    el.className = `banner show ${type}`;
+  }
 
-    // ==================== 網頁啟動初始化 ====================
-    window.addEventListener('DOMContentLoaded', async () => {
-      loadLocalCredentials();
-      updateConnectionHeader();
+  function hideBanner(elId) {
+    const el = document.getElementById(elId);
+    if (el) el.className = "banner";
+  }
 
-      if (isCloudConnected()) {
-        await syncFromGitHub(false);
-      } else {
-        loadDemoDataFromStorage();
-        renderAll();
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(`tab-${tabName}`).classList.add("active");
+    document.getElementById(`nav-${tabName}`).classList.add("active");
+  }
+
+  function toggleTokenVis() {
+    const inp = document.getElementById("ghToken");
+    inp.type = inp.type === "password" ? "text" : "password";
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s/g, ""));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function updateConnUI() {
+    const statusEl = document.getElementById("connStatus");
+    const textEl = document.getElementById("connStatusText");
+    if (state.gh.owner && state.gh.repo && state.gh.token) {
+      statusEl.classList.add("online");
+      textEl.textContent = `雲端已連線 (${state.gh.owner}/${state.gh.repo})`;
+    } else {
+      statusEl.classList.remove("online");
+      textEl.textContent = "本機預覽模式（點擊設定雲端）";
+    }
+  }
+
+  function loadLocalStorage() {
+    try {
+      const savedGh = JSON.parse(localStorage.getItem("jp_radar_gh") || "null");
+      if (savedGh) state.gh = { ...state.gh, ...savedGh };
+      state.geminiKey = localStorage.getItem("jp_radar_gemini") || "";
+
+      const savedCfg = JSON.parse(localStorage.getItem("jp_radar_config") || "null");
+      if (savedCfg && Array.isArray(savedCfg.topics)) state.config = savedCfg;
+
+      const savedEv = JSON.parse(localStorage.getItem("jp_radar_events") || "null");
+      if (Array.isArray(savedEv)) state.events = savedEv;
+    } catch (e) {
+      console.warn("讀取本機快取異常:", e);
+    }
+
+    document.getElementById("ghOwner").value = state.gh.owner || "";
+    document.getElementById("ghRepo").value = state.gh.repo || "";
+    document.getElementById("ghBranch").value = state.gh.branch || "main";
+    document.getElementById("ghToken").value = state.gh.token || "";
+    document.getElementById("geminiKeyInput").value = state.geminiKey || "";
+    updateConnUI();
+  }
+
+  function saveLocalState() {
+    localStorage.setItem("jp_radar_gh", JSON.stringify(state.gh));
+    localStorage.setItem("jp_radar_config", JSON.stringify(state.config));
+    localStorage.setItem("jp_radar_events", JSON.stringify(state.events));
+  }
+
+  async function githubGetFile(path) {
+    const { owner, repo, branch, token } = state.gh;
+    const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
+    const resp = await fetch(url, {
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json"
       }
     });
+    if (!resp.ok) {
+      throw new Error(`讀取 ${path} 失敗 (HTTP ${resp.status})`);
+    }
+    const data = await resp.json();
+    const contentText = base64ToUtf8(data.content);
+    return { sha: data.sha, json: JSON.parse(contentText) };
+  }
 
-    function loadLocalCredentials() {
+  async function githubPutFile(path, jsonObj, sha, commitMsg) {
+    const { owner, repo, branch, token } = state.gh;
+    const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+    const body = {
+      message: commitMsg,
+      content: utf8ToBase64(JSON.stringify(jsonObj, null, 2)),
+      branch
+    };
+    if (sha) body.sha = sha;
+
+    const resp = await fetch(url, {
+      method: "PUT",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+    if (!resp.ok) {
+      const errText = await resp.text();
+      throw new Error(`寫入 ${path} 失敗 (HTTP ${resp.status}): ${errText}`);
+    }
+    const resData = await resp.json();
+    return resData.content.sha;
+  }
+
+  async function connectAndSync() {
+    state.gh.owner = document.getElementById("ghOwner").value.trim();
+    state.gh.repo = document.getElementById("ghRepo").value.trim();
+    state.gh.branch = document.getElementById("ghBranch").value.trim() || "main";
+    state.gh.token = document.getElementById("ghToken").value.trim();
+
+    if (!state.gh.owner || !state.gh.repo || !state.gh.token) {
+      showBanner("syncBanner", "請完整填寫帳號名稱、儲存庫名稱與細粒度存取金鑰。", "error");
+      return;
+    }
+    saveLocalState();
+    updateConnUI();
+    await syncFromGitHub(true);
+  }
+
+  function disconnectCloud() {
+    state.gh.token = "";
+    document.getElementById("ghToken").value = "";
+    saveLocalState();
+    updateConnUI();
+    showBanner("syncBanner", "已切換回本機預覽模式。", "info");
+  }
+
+  async function syncFromGitHub(showFeedback = false) {
+    if (!state.gh.owner || !state.gh.repo || !state.gh.token) {
+      // 未綁定 Token 時，嘗試直接讀取公開網站上的同網域 events.json 與 config.json
       try {
-        const ghSaved = JSON.parse(localStorage.getItem('jp_radar_gh_v2') || '{}');
-        state.gh = {
-          owner: ghSaved.owner || '',
-          repo: ghSaved.repo || '',
-          branch: ghSaved.branch || 'main',
-          token: ghSaved.token || ''
-        };
-        state.geminiKey = localStorage.getItem('jp_radar_gemini_v2') || '';
-
-        document.getElementById('cfg-owner').value = state.gh.owner;
-        document.getElementById('cfg-repo').value = state.gh.repo;
-        document.getElementById('cfg-branch').value = state.gh.branch;
-        document.getElementById('cfg-token').value = state.gh.token;
-        document.getElementById('cfg-gemini-key').value = state.geminiKey;
-      } catch (e) {
-        console.error('讀取本機憑證失敗', e);
-      }
-    }
-
-    function loadDemoDataFromStorage() {
-      const savedCfg = localStorage.getItem('jp_radar_demo_cfg_v2');
-      const savedEvts = localStorage.getItem('jp_radar_demo_evts_v2');
-      state.config = savedCfg ? JSON.parse(savedCfg) : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-      state.events = savedEvts ? JSON.parse(savedEvts) : JSON.parse(JSON.stringify(DEFAULT_EVENTS));
-    }
-
-    function saveDemoDataToStorage() {
-      localStorage.setItem('jp_radar_demo_cfg_v2', JSON.stringify(state.config));
-      localStorage.setItem('jp_radar_demo_evts_v2', JSON.stringify(state.events));
-    }
-
-    function isCloudConnected() {
-      return Boolean(state.gh.owner && state.gh.repo && state.gh.token);
-    }
-
-    function updateConnectionHeader() {
-      const badge = document.getElementById('connection-badge');
-      const dot = document.getElementById('connection-dot');
-      const text = document.getElementById('connection-text');
-
-      if (isCloudConnected()) {
-        badge.className = 'flex items-center gap-1.5 text-xs font-semibold text-emerald-400 mt-0.5 hover:opacity-80 transition truncate';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-        text.textContent = `雲端已連線（${state.gh.owner}/${state.gh.repo}）`;
-      } else {
-        badge.className = 'flex items-center gap-1.5 text-xs font-medium text-amber-400 mt-0.5 hover:opacity-80 transition truncate';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
-        text.textContent = '本機預覽模式（點擊設定雲端）';
-      }
-    }
-
-    // ==================== 畫面渲染總控 ====================
-    function renderAll() {
-      renderEventsList();
-      renderTopicsList();
-      renderSettingsJsonPreview();
-      updateUnsavedBanner();
-    }
-
-    // 渲染分頁一：情報看板
-    function renderEventsList() {
-      const container = document.getElementById('events-list');
-      const unreadTotal = state.events.filter(e => !e.archived).length;
-      const archivedTotal = state.events.filter(e => e.archived).length;
-
-      document.getElementById('count-unread').textContent = unreadTotal;
-      document.getElementById('count-archived').textContent = archivedTotal;
-
-      const visibleEvents = state.events.filter(ev => {
-        const matchStatus = state.statusFilter === 'archived' ? Boolean(ev.archived) : !ev.archived;
-        if (!matchStatus) return false;
-        if (state.typeFilter === 'exhibition') return ev.category === 'exhibition';
-        if (state.typeFilter === 'artist') return ev.category === 'artist';
-        return true;
-      });
-
-      if (visibleEvents.length === 0) {
-        container.innerHTML = `
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
-            <div class="text-3xl">📡</div>
-            <p class="text-sm font-bold text-slate-200">
-              ${state.statusFilter === 'archived' ? '目前沒有已封存的歷史情報' : '目前沒有符合條件的新情報'}
-            </p>
-            <p class="text-xs text-slate-400">
-              你可以切換上方篩選條件，或前往「追蹤清單」新增更多感興趣的主題。
-            </p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = visibleEvents.map(ev => {
-        const isEx = ev.category === 'exhibition';
-        const typeTag = isEx
-          ? `<span class="px-2 py-0.5 rounded-md bg-purple-950/90 text-purple-300 border border-purple-700/60 text-[11px] font-bold">🎨 展覽 / 快閃店</span>`
-          : `<span class="px-2 py-0.5 rounded-md bg-sky-950/90 text-sky-300 border border-sky-700/60 text-[11px] font-bold">🎤 演唱會 / 演出</span>`;
-
-        const statusStyle = ev.status.includes('抽選') || ev.status.includes('整理券')
-          ? 'bg-rose-950/90 text-rose-300 border-rose-700/60'
-          : 'bg-emerald-950/90 text-emerald-300 border-emerald-700/60';
-
-        const sourceBadges = (ev.sources || []).map(src =>
-          `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700/80 text-[11px] font-medium">${escapeHtml(src)}</span>`
-        ).join('');
-
-        const ticketStyle = ev.ticket_level === 'easy'
-          ? 'bg-emerald-950/50 border-emerald-800/70 text-emerald-200'
-          : 'bg-amber-950/50 border-amber-800/70 text-amber-200';
-
-        return `
-          <article class="bg-slate-900 border ${ev.archived ? 'border-slate-800/60 opacity-75' : 'border-slate-800 shadow-lg shadow-black/25'} rounded-2xl p-4 space-y-3 transition-all">
-            <!-- 頂部標籤列 -->
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                ${typeTag}
-                <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${statusStyle}">${escapeHtml(ev.status)}</span>
-                <span class="text-xs font-bold text-indigo-400">#${escapeHtml(ev.topic_name)}</span>
-              </div>
-              <span class="text-[11px] text-slate-500">${escapeHtml(ev.discovered_at || '')}</span>
-            </div>
-
-            <!-- 標題與日本原文 -->
-            <div class="space-y-1">
-              <h3 class="text-[15px] font-bold text-white leading-snug">${escapeHtml(ev.title_zh)}</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(ev.title_jp)}</p>
-            </div>
-
-            <!-- 日期與地點資訊框 -->
-            <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl p-3 space-y-1.5 text-xs text-slate-300">
-              <div class="flex items-start gap-2">
-                <span class="text-slate-500 shrink-0">📅 時間：</span>
-                <span class="font-medium text-slate-200">${escapeHtml(ev.date_text)}</span>
-              </div>
-              <div class="flex items-start gap-2">
-                <span class="text-slate-500 shrink-0">📍 地點：</span>
-                <span>${escapeHtml(ev.venue)}</span>
-              </div>
-            </div>
-
-            <!-- 購票與入場門檻提示 -->
-            ${ev.ticket_note ? `
-              <div class="px-3 py-2 rounded-xl border text-xs font-medium leading-relaxed ${ticketStyle}">
-                ${escapeHtml(ev.ticket_note)}
-              </div>
-            ` : ''}
-
-            <!-- 底部來源徽章與操作按鈕 -->
-            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                ${sourceBadges}
-              </div>
-
-              <div class="flex items-center gap-2 ml-auto">
-                <button type="button" onclick="toggleEventArchive('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
-                  ${ev.archived ? '移回未讀' : '標記已讀 / 封存'}
-                </button>
-                <a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-1">
-                  <span>前往原文連結</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                </a>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    // 渲染分頁二：追蹤清單
-    function renderTopicsList() {
-      const container = document.getElementById('topics-list');
-      const topics = (state.config && state.config.topics) || [];
-      document.getElementById('topics-total-badge').textContent = `共 ${topics.length} 項主題`;
-
-      if (topics.length === 0) {
-        container.innerHTML = `
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
-            <p class="text-sm font-bold text-slate-200">尚未設定任何追蹤主題</p>
-            <p class="text-xs text-slate-400">請點擊上方「＋ 新增追蹤主題」建立你的第一個日本情報雷達。</p>
-          </div>
-        `;
-        return;
-      }
-
-      const sourceNameMap = {
-        sns: '官方社群',
-        press: '日本新聞稿',
-        web: '特設網站與售票網'
-      };
-
-      container.innerHTML = topics.map((topic, index) => {
-        const isEx = topic.category === 'exhibition';
-        const typeBadge = isEx
-          ? `<span class="px-2 py-0.5 rounded-md bg-purple-950 text-purple-300 border border-purple-700/60 text-[11px] font-bold">IP 展覽 / 快閃店</span>`
-          : `<span class="px-2 py-0.5 rounded-md bg-sky-950 text-sky-300 border border-sky-700/60 text-[11px] font-bold">藝人 / 演出</span>`;
-
-        const aliasesHtml = (topic.aliases || []).map(a =>
-          `<span class="px-2.5 py-1 rounded-lg bg-indigo-950/90 text-indigo-200 border border-indigo-700/60 text-xs font-medium">${escapeHtml(a)}</span>`
-        ).join('');
-
-        const accountsHtml = (topic.x_accounts || []).length > 0
-          ? topic.x_accounts.map(acc => `<span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-emerald-300 border border-slate-700 text-xs">@${escapeHtml(acc.replace(/^@/, ''))}</span>`).join('')
-          : `<span class="text-xs text-slate-500">無指定帳號（全網關鍵字掃描）</span>`;
-
-        const sourcesHtml = (topic.sources || ['sns', 'press', 'web']).map(s =>
-          `<span class="px-2 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[11px]">✓ ${sourceNameMap[s] || s}</span>`
-        ).join('');
-
-        return `
-          <div class="bg-slate-900 border ${topic.enabled ? 'border-slate-800 shadow-md' : 'border-slate-800/50 opacity-60'} rounded-2xl p-4 space-y-3 transition-all">
-            <!-- 卡片頂部：名稱、分類徽章、開關與編輯刪除 -->
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h3 class="text-base font-bold text-white">${escapeHtml(topic.name)}</h3>
-                ${typeBadge}
-              </div>
-
-              <div class="flex items-center gap-2">
-                <!-- 啟用 / 暫停切換開關 -->
-                <label class="relative inline-flex items-center cursor-pointer" title="切換啟用或暫停">
-                  <input type="checkbox" ${topic.enabled ? 'checked' : ''} onchange="toggleTopicStatus(${index})" class="sr-only peer">
-                  <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
-                </label>
-
-                <button type="button" onclick="openTopicModal(${index})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
-                  編輯
-                </button>
-                <button type="button" onclick="removeTopic(${index})" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 text-xs font-semibold border border-rose-800/50 transition">
-                  刪除
-                </button>
-              </div>
-            </div>
-
-            <!-- 多語言別名標籤列 -->
-            <div class="space-y-1.5">
-              <div class="text-[11px] font-semibold text-slate-400">多語言同步搜尋關鍵字：</div>
-              <div class="flex flex-wrap gap-1.5">${aliasesHtml}</div>
-            </div>
-
-            <!-- 官方 X 帳號列表 -->
-            <div class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-800/80">
-              <span class="text-[11px] font-semibold text-slate-400">監控官方帳號：</span>
-              ${accountsHtml}
-            </div>
-
-            <!-- 監控來源標籤 -->
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] font-semibold text-slate-400">掃描管道：</span>
-              ${sourcesHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderSettingsJsonPreview() {
-      const previewEl = document.getElementById('settings-json-preview');
-      if (previewEl && state.config) {
-        previewEl.textContent = JSON.stringify(state.config, null, 2);
-      }
-    }
-
-    // ==================== 分頁與篩選切換操作 ====================
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      ['events', 'topics', 'settings'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-        const btn = document.getElementById(`nav-${t}`);
-        if (t === tabName) {
-          btn.classList.remove('text-slate-400', 'font-medium');
-          btn.classList.add('text-indigo-400', 'font-bold');
-        } else {
-          btn.classList.remove('text-indigo-400', 'font-bold');
-          btn.classList.add('text-slate-400', 'font-medium');
-        }
-      });
-
-      if (tabName === 'settings') {
-        renderSettingsJsonPreview();
-      }
-    }
-
-    function setTypeFilter(type) {
-      state.typeFilter = type;
-      document.querySelectorAll('.type-pill').forEach(btn => {
-        if (btn.dataset.typeFilter === type) {
-          btn.className = 'type-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition';
-        } else {
-          btn.className = 'type-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700/70 hover:bg-slate-800 transition';
-        }
-      });
-      renderEventsList();
-    }
-
-    function setStatusFilter(status) {
-      state.statusFilter = status;
-      const unreadBtn = document.getElementById('status-btn-unread');
-      const archivedBtn = document.getElementById('status-btn-archived');
-
-      if (status === 'unread') {
-        unreadBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-emerald-400 transition';
-        archivedBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
-      } else {
-        archivedBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-amber-400 transition';
-        unreadBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
-      }
-      renderEventsList();
-    }
-
-    async function toggleEventArchive(eventId) {
-      const target = state.events.find(e => e.id === eventId);
-      if (!target) return;
-      target.archived = !target.archived;
-      renderEventsList();
-
-      if (isCloudConnected()) {
-        try {
-          await pushJsonToGitHub('events.json', state.events, `更新活動封存狀態 (${eventId})`);
-          showToast(target.archived ? '已將此情報移至封存區並同步雲端' : '已將情報恢復為未讀並同步雲端', 'success');
-        } catch (err) {
-          showToast(`雲端同步失敗：${err.message}`, 'error');
-        }
-      } else {
-        saveDemoDataToStorage();
-        showToast(target.archived ? '已標記為已讀並封存' : '已移回未讀情報看板', 'info');
-      }
-    }
-
-    // ==================== 新增 / 編輯主題彈窗邏輯 ====================
-    function openTopicModal(editIndex = null) {
-      const modal = document.getElementById('topic-modal');
-      const titleEl = document.getElementById('modal-title');
-      document.getElementById('edit-topic-index').value = editIndex !== null ? editIndex : '';
-
-      if (editIndex !== null) {
-        const item = state.config.topics[editIndex];
-        titleEl.textContent = '編輯追蹤主題';
-        document.getElementById('input-topic-name').value = item.name;
-        document.getElementById('input-topic-category').value = item.category || 'exhibition';
-        state.modalDraft = {
-          aliases: [...(item.aliases || [])],
-          accounts: [...(item.x_accounts || [])],
-          exclude: [...(item.exclude || [])]
-        };
-        const srcs = item.sources || ['sns', 'press', 'web'];
-        document.getElementById('src-sns').checked = srcs.includes('sns');
-        document.getElementById('src-press').checked = srcs.includes('press');
-        document.getElementById('src-web').checked = srcs.includes('web');
-      } else {
-        titleEl.textContent = '新增追蹤主題';
-        document.getElementById('input-topic-name').value = '';
-        document.getElementById('input-topic-category').value = 'exhibition';
-        state.modalDraft = { aliases: [], accounts: [], exclude: [] };
-        document.getElementById('src-sns').checked = true;
-        document.getElementById('src-press').checked = true;
-        document.getElementById('src-web').checked = true;
-      }
-
-      renderModalTags();
-      modal.classList.remove('hidden');
-    }
-
-    function closeTopicModal() {
-      document.getElementById('topic-modal').classList.add('hidden');
-    }
-
-    function renderModalTags() {
-      document.getElementById('modal-aliases-tags').innerHTML = state.modalDraft.aliases.map((tag, i) => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">
-          ${escapeHtml(tag)}
-          <button type="button" onclick="removeModalTag('aliases', ${i})" class="hover:text-indigo-200 font-bold">&times;</button>
-        </span>
-      `).join('');
-
-      document.getElementById('modal-accounts-tags').innerHTML = state.modalDraft.accounts.map((acc, i) => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300 border border-slate-700 text-xs font-semibold">
-          @${escapeHtml(acc.replace(/^@/, ''))}
-          <button type="button" onclick="removeModalTag('accounts', ${i})" class="hover:text-white font-bold">&times;</button>
-        </span>
-      `).join('');
-
-      document.getElementById('modal-exclude-tags').innerHTML = state.modalDraft.exclude.map((ex, i) => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-950 text-rose-200 border border-rose-800 text-xs font-semibold">
-          排除：${escapeHtml(ex)}
-          <button type="button" onclick="removeModalTag('exclude', ${i})" class="hover:text-white font-bold">&times;</button>
-        </span>
-      `).join('');
-    }
-
-    function addModalTag(type) {
-      const inputIdMap = {
-        aliases: 'input-new-alias',
-        accounts: 'input-new-account',
-        exclude: 'input-new-exclude'
-      };
-      const inputEl = document.getElementById(inputIdMap[type]);
-      let value = inputEl.value.trim();
-      if (!value) return;
-
-      if (type === 'accounts') {
-        value = value.replace(/^@/, '');
-      }
-
-      if (!state.modalDraft[type].includes(value)) {
-        state.modalDraft[type].push(value);
-        renderModalTags();
-      }
-      inputEl.value = '';
-    }
-
-    function removeModalTag(type, index) {
-      state.modalDraft[type].splice(index, 1);
-      renderModalTags();
-    }
-
-    // ✨ 一鍵自動補齊中日英譯名
-    async function autoGenerateAliases() {
-      const rawName = document.getElementById('input-topic-name').value.trim();
-      if (!rawName) {
-        showToast('請先在上方輸入「主題名稱」（例如：鬼滅之刃、YOASOBI）', 'warn');
-        return;
-      }
-
-      const btn = document.getElementById('btn-ai-alias');
-      const originalHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span>⏳ 正在產生多語言譯名...</span>';
-
-      try {
-        let generatedList = [];
-
-        if (state.geminiKey) {
-          const prompt = `請針對日本動漫、展覽或藝人主題「${rawName}」，列出在日本官方網站、日本售票網與台灣媒體最常出現的繁體中文、日文（含官方簡稱）與英文名稱陣列。請只回傳純 JSON 字串陣列，例如 ["名稱1", "名稱2"]，不要包含任何其他文字。`;
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }]
-            })
-          });
-          const data = await response.json();
-          const textOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-          const cleaned = textOutput.replace(/```json|```/g, '').trim();
-          generatedList = JSON.parse(cleaned);
-        } else {
-          // 離線智慧對照庫查詢
-          await new Promise(resolve => setTimeout(resolve, 300));
-          const matchedKey = Object.keys(OFFLINE_ALIAS_LIBRARY).find(key =>
-            rawName.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(rawName.toLowerCase())
-          );
-
-          if (matchedKey) {
-            generatedList = [...OFFLINE_ALIAS_LIBRARY[matchedKey]];
-          } else {
-            generatedList = [rawName];
-            if (/^[a-zA-Z0-9.\s-]+$/.test(rawName)) {
-              generatedList.push(rawName.toUpperCase());
-              generatedList.push(rawName.toLowerCase());
-            }
-          }
-        }
-
-        if (!generatedList.includes(rawName)) {
-          generatedList.unshift(rawName);
-        }
-
-        generatedList.forEach(item => {
-          if (item && !state.modalDraft.aliases.includes(item)) {
-            state.modalDraft.aliases.push(item);
-          }
-        });
-
-        renderModalTags();
-        showToast(
-          state.geminiKey
-            ? '✨ 已透過雲端人工智慧補齊中日英譯名！'
-            : '✨ 已套用內建常用譯名庫（至系統設定填入人工智慧金鑰可支援任意作品）',
-          'success'
-        );
-      } catch (err) {
-        console.error(err);
-        if (!state.modalDraft.aliases.includes(rawName)) {
-          state.modalDraft.aliases.push(rawName);
-          renderModalTags();
-        }
-        showToast('自動產生譯名發生異常，已保留你輸入的名稱', 'warn');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHtml;
-      }
-    }
-
-    function saveTopicFromModal() {
-      const name = document.getElementById('input-topic-name').value.trim();
-      if (!name) {
-        showToast('請輸入主題名稱（繁體中文）', 'warn');
-        return;
-      }
-
-      const editIndexStr = document.getElementById('edit-topic-index').value;
-      const category = document.getElementById('input-topic-category').value;
-      const aliases = state.modalDraft.aliases.length > 0 ? [...state.modalDraft.aliases] : [name];
-
-      const sources = [];
-      if (document.getElementById('src-sns').checked) sources.push('sns');
-      if (document.getElementById('src-press').checked) sources.push('press');
-      if (document.getElementById('src-web').checked) sources.push('web');
-
-      const newTopic = {
-        id: editIndexStr !== '' ? state.config.topics[Number(editIndexStr)].id : 'topic-' + Date.now(),
-        name,
-        category,
-        aliases,
-        x_accounts: [...state.modalDraft.accounts],
-        exclude: [...state.modalDraft.exclude],
-        sources: sources.length > 0 ? sources : ['sns', 'press', 'web'],
-        enabled: editIndexStr !== '' ? state.config.topics[Number(editIndexStr)].enabled : true
-      };
-
-      if (editIndexStr !== '') {
-        state.config.topics[Number(editIndexStr)] = newTopic;
-      } else {
-        state.config.topics.unshift(newTopic);
-      }
-
-      state.config.updated_at = new Date().toISOString();
-      markConfigDirty();
-      renderAll();
-      closeTopicModal();
-
-      if (!isCloudConnected()) {
-        saveDemoDataToStorage();
-        showToast('已儲存追蹤主題（本機預覽模式已自動保存）', 'success');
-      } else {
-        showToast('已更新清單，請點擊上方「儲存並同步」寫入雲端', 'info');
-      }
-    }
-
-    function toggleTopicStatus(index) {
-      state.config.topics[index].enabled = !state.config.topics[index].enabled;
-      state.config.updated_at = new Date().toISOString();
-      markConfigDirty();
-      renderAll();
-      if (!isCloudConnected()) {
-        saveDemoDataToStorage();
-      }
-    }
-
-    function removeTopic(index) {
-      const removedName = state.config.topics[index].name;
-      state.config.topics.splice(index, 1);
-      state.config.updated_at = new Date().toISOString();
-      markConfigDirty();
-      renderAll();
-      if (!isCloudConnected()) {
-        saveDemoDataToStorage();
-      }
-      showToast(`已刪除追蹤主題「${removedName}」`, 'info');
-    }
-
-    function markConfigDirty() {
-      state.isDirty = true;
-      updateUnsavedBanner();
-    }
-
-    function updateUnsavedBanner() {
-      const banner = document.getElementById('unsaved-banner');
-      const dot = document.getElementById('nav-dirty-dot');
-      if (isCloudConnected() && state.isDirty) {
-        banner.classList.remove('hidden');
-        dot.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-        dot.classList.add('hidden');
-      }
-    }
-
-    // ==================== 雲端儲存庫 API 讀寫與觸發 ====================
-    function buildCloudHeaders() {
-      return {
-        'Authorization': `Bearer ${state.gh.token}`,
-        'Accept': 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-        'Content-Type': 'application/json'
-      };
-    }
-
-    async function fetchJsonFromGitHub(filePath) {
-      const { owner, repo, branch } = state.gh;
-      const url = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${branch}&t=${Date.now()}`;
-      const res = await fetch(url, { headers: buildCloudHeaders() });
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`讀取設定檔失敗（狀態碼 ${res.status}）`);
-
-      const data = await res.json();
-      const binaryStr = atob(data.content.replace(/\n/g, ''));
-      const bytes = new Uint8Array(binaryStr.length);
-      for (let i = 0; i < binaryStr.length; i++) {
-        bytes[i] = binaryStr.charCodeAt(i);
-      }
-      const decodedText = new TextDecoder('utf-8').decode(bytes);
-      return { sha: data.sha, content: JSON.parse(decodedText) };
-    }
-
-    async function pushJsonToGitHub(filePath, jsonObj, commitMsg) {
-      const { owner, repo, branch } = state.gh;
-      const url = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
-
-      let sha = undefined;
-      try {
-        const existing = await fetchJsonFromGitHub(filePath);
-        if (existing) sha = existing.sha;
-      } catch (e) { /* 若為新檔案則無需 SHA */ }
-
-      const jsonStr = JSON.stringify(jsonObj, null, 2);
-      const utf8Bytes = new TextEncoder().encode(jsonStr);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) {
-        binary += String.fromCharCode(utf8Bytes[i]);
-      }
-      const base64Content = btoa(binary);
-
-      const payload = {
-        message: commitMsg,
-        content: base64Content,
-        branch
-      };
-      if (sha) payload.sha = sha;
-
-      const res = await fetch(url, {
-        method: 'PUT',
-        headers: buildCloudHeaders(),
-        body: JSON.stringify(payload)
-      });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || `狀態碼 ${res.status}`);
-      }
-      return await res.json();
-    }
-
-    async function syncFromGitHub(notifyUser = true) {
-      if (!isCloudConnected()) {
-        loadDemoDataFromStorage();
-        renderAll();
-        if (notifyUser) showToast('已重新載入本機預覽資料', 'info');
-        return;
-      }
-
-      try {
-        if (notifyUser) showToast('正在從雲端儲存庫同步最新情報...', 'info');
-        const [remoteConfig, remoteEvents] = await Promise.all([
-          fetchJsonFromGitHub('config.json'),
-          fetchJsonFromGitHub('events.json')
+        const [evResp, cfgResp] = await Promise.all([
+          fetch(`events.json?_t=${Date.now()}`),
+          fetch(`config.json?_t=${Date.now()}`)
         ]);
-
-        state.config = remoteConfig ? remoteConfig.content : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-        state.events = remoteEvents ? remoteEvents.content : [];
-        state.isDirty = false;
-        renderAll();
-        if (notifyUser) showToast('✅ 雲端情報與追蹤清單同步完成！', 'success');
-      } catch (err) {
-        console.error(err);
-        showToast(`雲端連線失敗：${err.message}`, 'error');
-      }
-    }
-
-    async function saveConfigToGitHub() {
-      if (!isCloudConnected()) {
-        saveDemoDataToStorage();
-        showToast('本機預覽模式已自動保存設定', 'success');
-        return;
-      }
-
-      const btn = document.getElementById('btn-save-config');
-      btn.disabled = true;
-      btn.textContent = '同步寫入中...';
-
-      try {
-        await pushJsonToGitHub('config.json', state.config, '更新日本情報雷達追蹤清單設定');
-        state.isDirty = false;
-        updateUnsavedBanner();
-        showToast('✅ 已成功將最新追蹤清單寫入雲端倉庫！', 'success');
-      } catch (err) {
-        showToast(`寫入失敗：${err.message}`, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '儲存並同步';
-      }
-    }
-
-    async function triggerCloudScan() {
-      if (!isCloudConnected()) {
-        showToast('目前為「本機預覽模式」。請先至「系統設定」綁定雲端儲存庫與存取金鑰，即可一鍵喚醒雲端爬蟲！', 'warn');
-        switchTab('settings');
-        return;
-      }
-
-      const btn = document.getElementById('btn-trigger-scan');
-      btn.disabled = true;
-      btn.innerHTML = '<span>⏳ 正在觸發...</span>';
-
-      try {
-        const { owner, repo, branch } = state.gh;
-        const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/scrape.yml/dispatches`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: buildCloudHeaders(),
-          body: JSON.stringify({ ref: branch })
-        });
-
-        if (res.status === 204) {
-          showToast('🚀 已成功啟動雲端自動掃描！約 1～2 分鐘後完成並寄送通知信。', 'success');
-        } else {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.message || `狀態碼 ${res.status}（請確認自動化工作流程檔已建立且金鑰權限正確）`);
+        if (evResp.ok) {
+          const evData = await evResp.json();
+          state.events = Array.isArray(evData) ? evData : (Array.isArray(evData?.events) ? evData.events : []);
+          state.lastUpdated = evData?.last_updated || "";
         }
-      } catch (err) {
-        showToast(`觸發失敗：${err.message}`, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>立即執行掃描</span>`;
-      }
-    }
-
-    // ==================== 系統設定與匯出操作 ====================
-    function toggleTokenVisibility() {
-      const input = document.getElementById('cfg-token');
-      const btn = document.getElementById('btn-toggle-token');
-      if (input.type === 'password') {
-        input.type = 'text';
-        btn.textContent = '隱藏';
-      } else {
-        input.type = 'password';
-        btn.textContent = '顯示';
-      }
-    }
-
-    async function saveGitHubCredentials() {
-      const owner = document.getElementById('cfg-owner').value.trim();
-      const repo = document.getElementById('cfg-repo').value.trim();
-      const branch = document.getElementById('cfg-branch').value.trim() || 'main';
-      const token = document.getElementById('cfg-token').value.trim();
-
-      if (!owner || !repo || !token) {
-        showToast('請完整填寫帳號名稱、儲存庫名稱與個人存取金鑰', 'warn');
-        return;
-      }
-
-      state.gh = { owner, repo, branch, token };
-      localStorage.setItem('jp_radar_gh_v2', JSON.stringify(state.gh));
-      updateConnectionHeader();
-      await syncFromGitHub(true);
-    }
-
-    function clearGitHubCredentials() {
-      localStorage.removeItem('jp_radar_gh_v2');
-      state.gh = { owner: '', repo: '', branch: 'main', token: '' };
-      document.getElementById('cfg-token').value = '';
-      updateConnectionHeader();
-      loadDemoDataFromStorage();
+        if (cfgResp.ok) {
+          const cfgData = await cfgResp.json();
+          if (cfgData && Array.isArray(cfgData.topics)) state.config = cfgData;
+        }
+      } catch (e) {}
       renderAll();
-      showToast('已清除雲端連線憑證，切換回本機預覽模式', 'info');
+      return;
     }
 
-    function saveGeminiKey() {
-      const key = document.getElementById('cfg-gemini-key').value.trim();
-      state.geminiKey = key;
-      localStorage.setItem('jp_radar_gemini_v2', key);
-      showToast(key ? '✅ 已將智慧譯名金鑰儲存於本機瀏覽器' : '已清除智慧譯名金鑰', 'success');
-    }
+    if (showFeedback) showBanner("syncBanner", "正在從雲端儲存庫同步最新情報...", "info");
 
-    function copyConfigJson() {
-      const jsonStr = JSON.stringify(state.config, null, 2);
-      const textarea = document.createElement('textarea');
-      textarea.value = jsonStr;
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('✅ 已將設定檔內容複製到剪貼簿', 'success');
-      } catch (e) {
-        showToast('複製失敗，請手動選取複製', 'error');
+    try {
+      const cfgRes = await githubGetFile("config.json");
+      state.configSha = cfgRes.sha;
+      if (cfgRes.json && typeof cfgRes.json === "object") {
+        state.config = {
+          settings: { ...DEFAULT_CONFIG.settings, ...(cfgRes.json.settings || {}) },
+          topics: Array.isArray(cfgRes.json.topics) ? cfgRes.json.topics : []
+        };
       }
-      document.body.removeChild(textarea);
-    }
 
-    function downloadConfigJson() {
-      const jsonStr = JSON.stringify(state.config, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'config.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('✅ 已開始下載設定檔（config.json）', 'success');
-    }
+      const evRes = await githubGetFile("events.json");
+      state.eventsSha = evRes.sha;
+      const evData = evRes.json;
+      // 相容 { "last_updated": "...", "events": [...] } 與純陣列格式
+      state.events = Array.isArray(evData)
+        ? evData
+        : (Array.isArray(evData?.events) ? evData.events : []);
+      state.lastUpdated = evData?.last_updated || "";
 
-    function resetDemoData() {
-      localStorage.removeItem('jp_radar_demo_cfg_v2');
-      localStorage.removeItem('jp_radar_demo_evts_v2');
-      loadDemoDataFromStorage();
+      saveLocalState();
       renderAll();
-      showToast('已重置為預設的哥吉拉、福音戰士與 tuki. 範例資料', 'info');
+      if (showFeedback) {
+        showBanner("syncBanner", `✅ 同步成功！已載入 ${state.config.topics.length} 個追蹤主題與 ${state.events.length} 筆活動情報。`, "success");
+      }
+    } catch (err) {
+      console.error(err);
+      if (showFeedback) {
+        showBanner("syncBanner", `雲端連線失敗：${err.message}`, "error");
+      }
+    }
+  }
+
+  async function saveConfigToGitHub() {
+    const emailVal = document.getElementById("recipientEmail").value.trim();
+    state.config.settings = state.config.settings || {};
+    state.config.settings.recipient_email = emailVal;
+    saveLocalState();
+    renderAll();
+
+    if (!state.gh.token) {
+      showBanner("globalBanner", "已儲存在本機（尚未綁定雲端金鑰，不會寫入 GitHub）。", "info");
+      return;
     }
 
-    // ==================== 共用工具函式 ====================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const styleMap = {
-        info: 'bg-slate-800 text-slate-100 border-slate-600',
-        success: 'bg-emerald-950 text-emerald-200 border-emerald-500/70',
-        warn: 'bg-amber-950 text-amber-200 border-amber-500/70',
-        error: 'bg-rose-950 text-rose-200 border-rose-500/70'
-      };
+    try {
+      showBanner("globalBanner", "正在將追蹤設定寫入 GitHub 儲存庫...", "info");
+      if (!state.configSha) {
+        const latest = await githubGetFile("config.json");
+        state.configSha = latest.sha;
+      }
+      state.configSha = await githubPutFile(
+        "config.json",
+        state.config,
+        state.configSha,
+        "chore: 透過手機網頁更新追蹤設定"
+      );
+      showBanner("globalBanner", "✅ 設定已成功同步寫入 GitHub！", "success");
+    } catch (err) {
+      showBanner("globalBanner", `寫入設定失敗：${err.message}`, "error");
+    }
+  }
 
-      const toast = document.createElement('div');
-      toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold leading-relaxed transition-all duration-300 opacity-0 -translate-y-2 ${styleMap[type] || styleMap.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
+  async function triggerWorkflow() {
+    if (!state.gh.owner || !state.gh.repo || !state.gh.token) {
+      switchTab("settings");
+      showBanner("syncBanner", "請先在此設定並測試 GitHub 存取金鑰，才能遠端觸發掃描。", "error");
+      return;
+    }
 
-      requestAnimationFrame(() => {
-        toast.classList.remove('opacity-0', '-translate-y-2');
+    const btn = document.getElementById("triggerScanBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ 觸發中...";
+
+    try {
+      const { owner, repo, branch, token } = state.gh;
+      const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/scrape.yml/dispatches`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ ref: branch })
       });
+      if (!resp.ok) {
+        const txt = await resp.text();
+        throw new Error(`HTTP ${resp.status} ${txt}`);
+      }
+      showBanner("globalBanner", "🚀 已成功觸發 GitHub Actions 掃描！約 1 分鐘後點擊「重新整理」即可查看新情報。", "success");
+    } catch (err) {
+      showBanner("globalBanner", `觸發掃描失敗：${err.message}`, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "⚡ 立即執行掃描";
+    }
+  }
 
-      setTimeout(() => {
-        toast.classList.add('opacity-0', '-translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3400);
+  async function toggleArchiveEvent(evId) {
+    const idx = state.events.findIndex(e => e.id === evId);
+    if (idx === -1) return;
+    state.events[idx].archived = !state.events[idx].archived;
+    saveLocalState();
+    renderEvents();
+
+    if (!state.gh.token) return;
+    try {
+      if (!state.eventsSha) {
+        const latest = await githubGetFile("events.json");
+        state.eventsSha = latest.sha;
+      }
+      const payload = {
+        last_updated: state.lastUpdated || new Date().toISOString(),
+        events: state.events
+      };
+      state.eventsSha = await githubPutFile(
+        "events.json",
+        payload,
+        state.eventsSha,
+        "chore: 更新活動封存狀態"
+      );
+    } catch (err) {
+      showBanner("globalBanner", `封存狀態同步失敗：${err.message}`, "error");
+    }
+  }
+
+  async function addTopic() {
+    const name = document.getElementById("newTopicName").value.trim();
+    if (!name) {
+      showBanner("globalBanner", "請輸入追蹤主題名稱。", "error");
+      return;
+    }
+    const category = document.getElementById("newTopicCategory").value;
+    const rawAliases = document.getElementById("newTopicAliases").value;
+    const rawX = document.getElementById("newTopicX").value;
+    const rawEx = document.getElementById("newTopicExclude").value;
+
+    let aliases = rawAliases.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    if (!aliases.includes(name)) aliases.push(name);
+
+    const x_accounts = rawX.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    const exclude = rawEx.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+
+    state.config.topics.unshift({
+      id: `topic-${Date.now()}`,
+      name,
+      category,
+      aliases,
+      x_accounts,
+      exclude,
+      enabled: true
+    });
+
+    document.getElementById("newTopicName").value = "";
+    document.getElementById("newTopicAliases").value = "";
+    document.getElementById("newTopicX").value = "";
+    document.getElementById("newTopicExclude").value = "";
+
+    await saveConfigToGitHub();
+  }
+
+  async function toggleTopicEnabled(idx) {
+    state.config.topics[idx].enabled = !state.config.topics[idx].enabled;
+    await saveConfigToGitHub();
+  }
+
+  async function deleteTopic(idx) {
+    if (!confirm(`確定要刪除「${state.config.topics[idx].name}」嗎？`)) return;
+    state.config.topics.splice(idx, 1);
+    await saveConfigToGitHub();
+  }
+
+  function toggleRegion(reg) {
+    const regs = state.config.settings.regions || [];
+    const pos = regs.indexOf(reg);
+    if (pos >= 0) regs.splice(pos, 1);
+    else regs.push(reg);
+    state.config.settings.regions = regs;
+    renderRegions();
+  }
+
+  function saveGeminiKey() {
+    state.geminiKey = document.getElementById("geminiKeyInput").value.trim();
+    localStorage.setItem("jp_radar_gemini", state.geminiKey);
+    showBanner("globalBanner", "✅ 已於本機儲存智慧譯名助手金鑰。", "success");
+  }
+
+  async function autoGenerateAliases() {
+    const name = document.getElementById("newTopicName").value.trim();
+    if (!name) {
+      showBanner("globalBanner", "請先輸入主題名稱再點選智慧譯名。", "error");
+      return;
+    }
+    if (BUILTIN_ALIASES[name]) {
+      document.getElementById("newTopicAliases").value = BUILTIN_ALIASES[name].join(", ");
+      return;
+    }
+    if (!state.geminiKey) {
+      document.getElementById("newTopicAliases").value = name;
+      showBanner("globalBanner", "未設定譯名助手金鑰，已帶入原名稱（可手動補充日文關鍵字）。", "info");
+      return;
+    }
+    try {
+      showBanner("globalBanner", "✨ 正在生成日文與英文官方別名...", "info");
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `請針對日本動漫、展覽或藝人「${name}」，提供最適合用來搜尋日本官網與新聞稿的 2 到 3 個官方日文原名與英文縮寫，僅以逗號分隔輸出關鍵字，不要任何多餘解釋。`
+            }]
+          }]
+        })
+      });
+      const data = await resp.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || name;
+      document.getElementById("newTopicAliases").value = text.trim();
+      hideBanner("globalBanner");
+    } catch (e) {
+      document.getElementById("newTopicAliases").value = name;
+      showBanner("globalBanner", "譯名生成失敗，已帶入原名稱。", "error");
+    }
+  }
+
+  function setFilter(f, el) {
+    state.filter = f;
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    renderEvents();
+  }
+
+  function renderEvents() {
+    const container = document.getElementById("eventsContainer");
+    const list = Array.isArray(state.events) ? state.events : [];
+
+    document.getElementById("lastUpdatedText").textContent =
+      state.lastUpdated ? `最後掃描：${state.lastUpdated}` : `共 ${list.length} 筆情報`;
+
+    const filtered = list.filter(ev => {
+      if (state.filter === "ACTIVE") return !ev.archived;
+      if (state.filter === "ARCHIVED") return !!ev.archived;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:32px 16px;">目前沒有符合篩選條件的活動情報。<br><span style="font-size:12px;">可點擊右上角「⚡ 立即執行掃描」抓取最新資料。</span></div>`;
+      return;
     }
 
-    function escapeHtml(text) {
-      if (text === null || text === undefined) return '';
-      return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    container.innerHTML = filtered.map(ev => `
+      <div class="event-card ${ev.archived ? 'archived' : ''}">
+        <div class="ev-meta">
+          <span>[${escapeHtml(ev.topic || '未分類')}] ・ ${escapeHtml(ev.source || '')}</span>
+          <span class="ev-badge">${escapeHtml(ev.status || '情報')}</span>
+        </div>
+        <div class="ev-title">${escapeHtml(ev.title || '')}</div>
+        <div class="ev-info">
+          📅 <strong>時間：</strong>${escapeHtml(ev.dates || '未定')}<br>
+          📍 <strong>地點：</strong>${escapeHtml(ev.venue || '未定')}<br>
+          🎫 <strong>購票：</strong>${escapeHtml(ev.ticket_tip || '')}<br>
+          📝 <strong>重點：</strong>${escapeHtml(ev.summary || '')}
+        </div>
+        <div class="ev-actions">
+          <a href="${escapeHtml(ev.url || '#')}" target="_blank" rel="noopener">
+            <button class="btn btn-primary btn-sm" style="width:100%;">前往官方網站 / 售票頁 ➔</button>
+          </a>
+          <button class="btn btn-secondary btn-sm" onclick="toggleArchiveEvent('${escapeHtml(ev.id || '')}')">
+            ${ev.archived ? '取消封存' : '封存'}
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderRegions() {
+    const selected = state.config?.settings?.regions || [];
+    const grid = document.getElementById("regionGrid");
+    grid.innerHTML = ALL_REGIONS.map(r => `
+      <div class="region-opt ${selected.includes(r) ? 'selected' : ''}" onclick="toggleRegion('${r}')">${r}</div>
+    `).join("");
+  }
+
+  function renderTopics() {
+    const topics = state.config?.topics || [];
+    const box = document.getElementById("topicsListContainer");
+    document.getElementById("recipientEmail").value = state.config?.settings?.recipient_email || "";
+
+    if (topics.length === 0) {
+      box.innerHTML = `<div style="color:var(--muted);font-size:13px;">尚未建立任何追蹤主題。</div>`;
+      return;
     }
-  </script>
+
+    box.innerHTML = topics.map((t, idx) => `
+      <div class="topic-item" style="opacity:${t.enabled === false ? 0.5 : 1};">
+        <div class="topic-top">
+          <span class="topic-name">${escapeHtml(t.name)}</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-secondary btn-sm" onclick="toggleTopicEnabled(${idx})">
+              ${t.enabled === false ? '已暫停' : '追蹤中'}
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="deleteTopic(${idx})">刪除</button>
+          </div>
+        </div>
+        <div>
+          ${(t.aliases || []).map(a => `<span class="tag">${escapeHtml(a)}</span>`).join("")}
+          ${(t.x_accounts || []).map(x => `<span class="tag" style="color:var(--accent);">${escapeHtml(x)}</span>`).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderAll() {
+    renderEvents();
+    renderRegions();
+    renderTopics();
+    document.getElementById("configPreviewBox").textContent = JSON.stringify(state.config, null, 2);
+  }
+
+  function copyConfigJson() {
+    navigator.clipboard.writeText(JSON.stringify(state.config, null, 2));
+    showBanner("globalBanner", "✅ 已複製完整設定檔 JSON。", "success");
+  }
+
+  function downloadConfigJson() {
+    const blob = new Blob([JSON.stringify(state.config, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "config.json";
+    a.click();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // 啟動初始化
+  loadLocalStorage();
+  renderAll();
+  syncFromGitHub(false);
+</script>
 </body>
 </html>

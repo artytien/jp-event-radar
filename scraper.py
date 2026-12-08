@@ -78,69 +78,8 @@ def fetch_prtimes(keyword, topic_name):
     return results, None
 
 
-def fetch_natalie(keyword, topic_name):
-    """抓取日本 Natalie 站內最新情報"""
-    results = []
-    encoded = urllib.parse.quote(keyword)
-    url = f"https://natalie.mu/search?query={encoded}"
-    try:
-        resp = requests.get(url, headers=HEADERS, timeout=15)
-        if resp.status_code != 200:
-            return results, f"Natalie HTTP {resp.status_code}"
-        soup = BeautifulSoup(resp.text, "html.parser")
-        for item in soup.select(".NA_card, .NA_article_list li")[:8]:
-            a_tag = item.find("a", href=True)
-            if not a_tag:
-                continue
-            href = a_tag["href"]
-            if href.startswith("/"):
-                href = "https://natalie.mu" + href
-            title = a_tag.get_text(" ", strip=True)
-            if len(title) < 6:
-                continue
-            results.append({
-                "topic": topic_name,
-                "source": "Natalie 情報網",
-                "title": title[:120],
-                "url": href,
-                "snippet": title
-            })
-    except Exception as e:
-        return results, f"Natalie 異常: {e}"
-    return results, None
-
-
-def fetch_internet_museum(keyword, topic_name):
-    """抓取日本全國美術館資料庫 museum.or.jp 特展資訊"""
-    results = []
-    encoded = urllib.parse.quote(keyword)
-    url = f"https://www.museum.or.jp/exhibition?keyword={encoded}"
-    try:
-        resp = requests.get(url, headers=HEADERS, timeout=15)
-        if resp.status_code != 200:
-            return results, f"Museum.or.jp HTTP {resp.status_code}"
-        soup = BeautifulSoup(resp.text, "html.parser")
-        for card in soup.select("a[href*='/exhibition/']")[:8]:
-            href = card["href"]
-            if href.startswith("/"):
-                href = "https://www.museum.or.jp" + href
-            text = card.get_text(" ", strip=True)
-            if len(text) < 6:
-                continue
-            results.append({
-                "topic": topic_name,
-                "source": "日本美術館情報網",
-                "title": text[:100],
-                "url": href,
-                "snippet": text
-            })
-    except Exception as e:
-        return results, f"Museum.or.jp 異常: {e}"
-    return results, None
-
-
-def fetch_serper_search(topic, regions):
-    """使用 Serper API 搜尋日本售票網與新設特設網站"""
+def fetch_serper_search(topic, settings):
+    """使用 Serper API 搜尋特設網站、售票網，以及透過 site: 搜尋 Natalie 與日本美術館情報網"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
@@ -154,33 +93,58 @@ def fetch_serper_search(topic, regions):
     act_expr = " OR ".join(act_words)
     excludes = " ".join([f'-"{ex}"' for ex in topic.get("exclude", [])])
 
-    queries = [
-        f"({aliases_expr}) ({act_expr}) (特設サイト OR 開催決定 OR チケット) {excludes}",
-        f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp/pia/event OR site:t.livepocket.jp) {excludes}"
-    ]
+    query_tasks = []
+
+    # 1. 特設網站、售票網、Natalie 娛樂情報網（透過 Serper 繞過防爬蟲驗證）
+    if settings.get("enable_ticket_search", True):
+        query_tasks.append((
+            "全網特設站 / 售票網",
+            f"({aliases_expr}) ({act_expr}) (特設サイト OR 開催決定 OR チケット) {excludes}",
+            "qdr:w"
+        ))
+        query_tasks.append((
+            "日本售票網索引",
+            f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp/pia/event OR site:t.livepocket.jp) {excludes}",
+            "qdr:w"
+        ))
+
+    if settings.get("enable_press", True):
+        query_tasks.append((
+            "Natalie 情報網",
+            f"({aliases_expr}) ({act_expr}) site:natalie.mu {excludes}",
+            "qdr:m"
+        ))
+
+    # 2. 日本全國美術館情報網（針對藝文與展覽類）
+    if settings.get("enable_museum", True) and cat in ("exhibition", "art"):
+        query_tasks.append((
+            "日本美術館情報網",
+            f"({aliases_expr}) site:museum.or.jp {excludes}",
+            "qdr:m"
+        ))
 
     results = []
-    for q in queries:
+    for source_label, q, time_range in query_tasks:
         try:
             resp = requests.post(
                 "https://google.serper.dev/search",
                 headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
-                json={"q": q, "gl": "jp", "hl": "ja", "num": 8, "tbs": "qdr:w"},
+                json={"q": q, "gl": "jp", "hl": "ja", "num": 8, "tbs": time_range},
                 timeout=15
             )
             if resp.status_code != 200:
-                return results, f"Serper API HTTP {resp.status_code}"
+                return results, f"Serper API ({source_label}) HTTP {resp.status_code}"
             data = resp.json()
             for item in data.get("organic", []):
                 results.append({
                     "topic": topic["name"],
-                    "source": "全網特設站 / 售票網",
+                    "source": source_label,
                     "title": item.get("title", ""),
                     "url": item.get("link", ""),
                     "snippet": item.get("snippet", "")
                 })
         except Exception as e:
-            return results, f"Serper API 異常: {e}"
+            return results, f"Serper API ({source_label}) 異常: {e}"
     return results, None
 
 
@@ -292,7 +256,7 @@ def summarize_with_gemini(raw_items, regions):
 
 
 def send_email_report(recipient, events, warnings):
-    """優先透過 Resend HTTPS API 寄信（完全不被雲端 IP 擋），若未設定則退回 Gmail SMTP"""
+    """優先透過 Resend HTTPS API 寄信，若未設定則退回 Gmail SMTP"""
     resend_key = os.environ.get("RESEND_API_KEY", "").strip()
     gmail_user = os.environ.get("GMAIL_USER", "").strip()
     gmail_pass = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
@@ -422,32 +386,22 @@ def main():
         jp_keywords = [a for a in aliases if any("\u3040" <= ch <= "\u30ff" or "\u4e00" <= ch <= "\u9fff" for ch in a)]
         search_kws = (jp_keywords[:2] if jp_keywords else aliases[:2])
 
+        # 1. 日本新聞稿總源頭 PR TIMES
         if settings.get("enable_press", True):
             for kw in search_kws:
                 items, err = fetch_prtimes(kw, t_name)
                 if err:
                     warnings.append(err)
                 raw_pool.extend(items)
-                items_n, err_n = fetch_natalie(kw, t_name)
-                if err_n:
-                    warnings.append(err_n)
-                raw_pool.extend(items_n)
                 time.sleep(1)
 
-        if settings.get("enable_museum", True) and cat in ("exhibition", "art"):
-            for kw in search_kws:
-                items_m, err_m = fetch_internet_museum(kw, t_name)
-                if err_m:
-                    warnings.append(err_m)
-                raw_pool.extend(items_m)
-                time.sleep(1)
+        # 2. Serper API 站內搜尋（涵蓋特設站、售票網、Natalie 與日本美術館情報網）
+        items_s, err_s = fetch_serper_search(topic, settings)
+        if err_s:
+            warnings.append(err_s)
+        raw_pool.extend(items_s)
 
-        if settings.get("enable_ticket_search", True):
-            items_s, err_s = fetch_serper_search(topic, regions)
-            if err_s:
-                warnings.append(err_s)
-            raw_pool.extend(items_s)
-
+        # 3. 官方 X 帳號動態抓取
         if settings.get("enable_sns", True) and topic.get("x_accounts"):
             items_x, err_x = fetch_apify_x_accounts(topic["x_accounts"], t_name, cat)
             if err_x:

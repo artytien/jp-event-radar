@@ -369,6 +369,10 @@
     filter: "ALL"
   };
 
+  function cleanToken(raw) {
+    return String(raw || "").replace(/\s+/g, "");
+  }
+
   function showBanner(elId, msg, type = "info") {
     const el = document.getElementById(elId);
     if (!el) return;
@@ -410,7 +414,7 @@
   function updateConnUI() {
     const statusEl = document.getElementById("connStatus");
     const textEl = document.getElementById("connStatusText");
-    if (state.gh.owner && state.gh.repo && state.gh.token) {
+    if (state.gh.owner && state.gh.repo && cleanToken(state.gh.token)) {
       statusEl.classList.add("online");
       textEl.textContent = `雲端已連線 (${state.gh.owner}/${state.gh.repo})`;
     } else {
@@ -422,8 +426,10 @@
   function loadLocalStorage() {
     try {
       const savedGh = JSON.parse(localStorage.getItem("jp_radar_gh") || "null");
-      if (savedGh) state.gh = { ...state.gh, ...savedGh };
-      state.geminiKey = localStorage.getItem("jp_radar_gemini") || "";
+      if (savedGh) {
+        state.gh = { ...state.gh, ...savedGh, token: cleanToken(savedGh.token) };
+      }
+      state.geminiKey = cleanToken(localStorage.getItem("jp_radar_gemini") || "");
 
       const savedCfg = JSON.parse(localStorage.getItem("jp_radar_config") || "null");
       if (savedCfg && Array.isArray(savedCfg.topics)) state.config = savedCfg;
@@ -443,22 +449,31 @@
   }
 
   function saveLocalState() {
+    state.gh.token = cleanToken(state.gh.token);
     localStorage.setItem("jp_radar_gh", JSON.stringify(state.gh));
     localStorage.setItem("jp_radar_config", JSON.stringify(state.config));
     localStorage.setItem("jp_radar_events", JSON.stringify(state.events));
   }
 
   async function githubGetFile(path) {
-    const { owner, repo, branch, token } = state.gh;
+    const owner = state.gh.owner.trim();
+    const repo = state.gh.repo.trim();
+    const branch = state.gh.branch.trim() || "main";
+    const token = cleanToken(state.gh.token);
     const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
     const resp = await fetch(url, {
       headers: {
-        "Authorization": `Bearer ${token}`,
+        "Authorization": `token ${token}`,
         "Accept": "application/vnd.github+json"
       }
     });
     if (!resp.ok) {
-      throw new Error(`讀取 ${path} 失敗 (HTTP ${resp.status})`);
+      let detail = "";
+      try {
+        const errJson = await resp.json();
+        if (errJson && errJson.message) detail = ` - ${errJson.message}`;
+      } catch (e) {}
+      throw new Error(`讀取 ${path} 失敗 (HTTP ${resp.status}${detail})`);
     }
     const data = await resp.json();
     const contentText = base64ToUtf8(data.content);
@@ -466,7 +481,10 @@
   }
 
   async function githubPutFile(path, jsonObj, sha, commitMsg) {
-    const { owner, repo, branch, token } = state.gh;
+    const owner = state.gh.owner.trim();
+    const repo = state.gh.repo.trim();
+    const branch = state.gh.branch.trim() || "main";
+    const token = cleanToken(state.gh.token);
     const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
     const body = {
       message: commitMsg,
@@ -478,7 +496,7 @@
     const resp = await fetch(url, {
       method: "PUT",
       headers: {
-        "Authorization": `Bearer ${token}`,
+        "Authorization": `token ${token}`,
         "Accept": "application/vnd.github+json",
         "Content-Type": "application/json"
       },
@@ -496,7 +514,8 @@
     state.gh.owner = document.getElementById("ghOwner").value.trim();
     state.gh.repo = document.getElementById("ghRepo").value.trim();
     state.gh.branch = document.getElementById("ghBranch").value.trim() || "main";
-    state.gh.token = document.getElementById("ghToken").value.trim();
+    state.gh.token = cleanToken(document.getElementById("ghToken").value);
+    document.getElementById("ghToken").value = state.gh.token;
 
     if (!state.gh.owner || !state.gh.repo || !state.gh.token) {
       showBanner("syncBanner", "請完整填寫帳號名稱、儲存庫名稱與細粒度存取金鑰。", "error");
@@ -516,8 +535,8 @@
   }
 
   async function syncFromGitHub(showFeedback = false) {
-    if (!state.gh.owner || !state.gh.repo || !state.gh.token) {
-      // 未綁定 Token 時，嘗試直接讀取公開網站上的同網域 events.json 與 config.json
+    const token = cleanToken(state.gh.token);
+    if (!state.gh.owner || !state.gh.repo || !token) {
       try {
         const [evResp, cfgResp] = await Promise.all([
           fetch(`events.json?_t=${Date.now()}`),
@@ -552,7 +571,6 @@
       const evRes = await githubGetFile("events.json");
       state.eventsSha = evRes.sha;
       const evData = evRes.json;
-      // 相容 { "last_updated": "...", "events": [...] } 與純陣列格式
       state.events = Array.isArray(evData)
         ? evData
         : (Array.isArray(evData?.events) ? evData.events : []);
@@ -578,7 +596,7 @@
     saveLocalState();
     renderAll();
 
-    if (!state.gh.token) {
+    if (!cleanToken(state.gh.token)) {
       showBanner("globalBanner", "已儲存在本機（尚未綁定雲端金鑰，不會寫入 GitHub）。", "info");
       return;
     }
@@ -602,7 +620,8 @@
   }
 
   async function triggerWorkflow() {
-    if (!state.gh.owner || !state.gh.repo || !state.gh.token) {
+    const token = cleanToken(state.gh.token);
+    if (!state.gh.owner || !state.gh.repo || !token) {
       switchTab("settings");
       showBanner("syncBanner", "請先在此設定並測試 GitHub 存取金鑰，才能遠端觸發掃描。", "error");
       return;
@@ -613,12 +632,14 @@
     btn.textContent = "⏳ 觸發中...";
 
     try {
-      const { owner, repo, branch, token } = state.gh;
+      const owner = state.gh.owner.trim();
+      const repo = state.gh.repo.trim();
+      const branch = state.gh.branch.trim() || "main";
       const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/scrape.yml/dispatches`;
       const resp = await fetch(url, {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${token}`,
+          "Authorization": `token ${token}`,
           "Accept": "application/vnd.github+json",
           "Content-Type": "application/json"
         },
@@ -644,7 +665,7 @@
     saveLocalState();
     renderEvents();
 
-    if (!state.gh.token) return;
+    if (!cleanToken(state.gh.token)) return;
     try {
       if (!state.eventsSha) {
         const latest = await githubGetFile("events.json");
@@ -721,7 +742,8 @@
   }
 
   function saveGeminiKey() {
-    state.geminiKey = document.getElementById("geminiKeyInput").value.trim();
+    state.geminiKey = cleanToken(document.getElementById("geminiKeyInput").value);
+    document.getElementById("geminiKeyInput").value = state.geminiKey;
     localStorage.setItem("jp_radar_gemini", state.geminiKey);
     showBanner("globalBanner", "✅ 已於本機儲存智慧譯名助手金鑰。", "success");
   }

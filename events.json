@@ -1,6 +1,62 @@
 {
-  "last_updated": "2026-12-08 17:42:52",
+  "last_updated": "2026-12-08 18:50:50",
   "events": [
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "title": "鋼之鍊金術師×黃泉使者展（大阪場）",
+      "status": "即將開賣",
+      "dates": "2026/12/16 起",
+      "venue": "大阪 阪急梅田本店",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 免費入場",
+      "summary": "慶祝《鋼之鍊金術師》25週年與《黃泉使者》5週年，展出荒川弘手稿、限定週邊與合作餐點。",
+      "url": "https://prtimes.jp/main/html/rd/p/000003573.00014431.html",
+      "source": "PR TIMES + 官方 X",
+      "id": "ab1111b876c06503",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    },
+    {
+      "topic": "哥吉拉系列",
+      "title": "《哥吉拉-0.0》特別展 / 哥吉拉博 負之世界",
+      "status": "即將開賣",
+      "dates": "2026/12/12～2027/12/12",
+      "venue": "大阪、東京與淡路島二次元之森",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 免費入場",
+      "summary": "揭密《哥吉拉-1.0》與最新作《哥吉拉-0.0》電影幕後的特別企劃展，展示珍貴道具與歷史資料。",
+      "url": "https://godzilla-movie2026.jp/",
+      "source": "官方特設網站 + asoview!",
+      "id": "c0e744811e8f1dbf",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "title": "《新世紀福音戰士》30週年紀念展「ALL OF EVANGELION」",
+      "status": "展覽進行中",
+      "dates": "2026年展出中",
+      "venue": "大阪 特設快閃會場",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 免費入場",
+      "summary": "EVA 30週年紀念特展巡迴至大阪，集結歷代作品資料與30週年限定跨界聯名商品。",
+      "url": "https://www.instagram.com/p/DgknDSIkedq/",
+      "source": "官方 Instagram + 全網特設站",
+      "id": "80cdeddb224e67bb",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "title": "動畫特攝檔案館展《新世紀福音戰士》（ATAC展）",
+      "status": "即將開賣",
+      "dates": "2026/12/11 開賣",
+      "venue": "神奈川 海老名Marui 5F",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 免費入場",
+      "summary": "展示《新世紀福音戰士》動畫與特攝原稿檔案，門票於 12/11 10:00 起經由 Lawson Ticket 開售。",
+      "url": "https://x.com/marui_kanagawa",
+      "source": "官方 X + Lawson Ticket 售票網",
+      "id": "2b9fca855cb704a5",
+      "discovered_at": "2026-12-08",
+      "archived": false
+    },
     {
       "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
       "title": "鋼之鍊金術師 × 黃泉使者展 愛知會場（鋼の錬金術師×黄泉のツガイ展 愛知会場）",

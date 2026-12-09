@@ -1,6 +1,48 @@
 {
-  "last_updated": "2026-12-08 21:44:35",
+  "last_updated": "2026-12-09 19:34:45",
   "events": [
+    {
+      "topic": "Ado",
+      "title": "Ado的歌ってみたツアー2027",
+      "status": "抽票中",
+      "dates": "2027/01/10～2027/01/11",
+      "venue": "東京都 有明アリーナ",
+      "ticket_tip": "⚠️ 需日本手機簡訊驗證 / 留意海外刷卡限制（LEncore先行抽選至 2026/12/15 23:59）",
+      "summary": "Ado 展開全3處、共6公演的全國巡回演唱會，東京場次正進行 LEncore 會員先行抽選。",
+      "url": "http://l-tike.com/order/?gLcode=93852",
+      "source": "官方 X + 羅森售票網 (Lawson Ticket) + PR TIMES",
+      "id": "94595a3b877aaa97",
+      "discovered_at": "2026-12-09",
+      "archived": false
+    },
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "title": "鋼之鍊金術師 × 黃泉使者展（鋼の錬金術師×黄泉のツガイ展）大阪場",
+      "status": "即將開賣",
+      "dates": "2026/12/16起",
+      "venue": "大阪府 阪急梅田本店",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 現場購票（詳情請見官方特設網站）",
+      "summary": "結合荒川弘兩大名作《鋼之鍊金術師》與《黃泉のツガイ》的大型特展，展出原畫與新作週邊並贈送特典。",
+      "url": "https://prtimes.jp/main/html/rd/p/000003573.000014431.html",
+      "source": "PR TIMES 新聞稿 + 官方 X",
+      "id": "1408655b453f286b",
+      "discovered_at": "2026-12-09",
+      "archived": false
+    },
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "title": "鋼之鍊金術師 × 黃泉使者展（鋼の錬金術師×黄泉のツガイ展）愛知名古屋場",
+      "status": "情報解禁",
+      "dates": "2027/02/06起",
+      "venue": "愛知縣 名古屋PARCO 南館9F EVENT SPACE",
+      "ticket_tip": "⏳ 敬請留意後續售票解禁",
+      "summary": "荒川弘作品聯展巡迴至名古屋，展出超過300點珍貴展品，入場隨機贈送角色特別合作漫畫卡。",
+      "url": "https://www.walkerplus.com/article/1339831/",
+      "source": " Walkerplus + 官方 X",
+      "id": "6f847c2ba5e136e6",
+      "discovered_at": "2026-12-09",
+      "archived": false
+    },
     {
       "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
       "title": "鋼之鍊金術師×黃泉使者展（大阪場）",

@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import time
 import hashlib
@@ -45,6 +46,13 @@ def make_id(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+def normalize_title(title):
+    """去除括號內副標、空白與標點符號，用於比對是否為同一場活動"""
+    t = re.sub(r"[（\(].*?[）\)]", "", str(title))
+    t = re.sub(r"[\s\-・×:：!！?？「」『』【】\[\]〜~～/／]", "", t)
+    return t.lower()
+
+
 def fetch_prtimes(keyword, topic_name):
     """抓取日本 PR TIMES 新聞稿站內搜尋結果"""
     results = []
@@ -55,7 +63,7 @@ def fetch_prtimes(keyword, topic_name):
         if resp.status_code != 200:
             return results, f"PR TIMES HTTP {resp.status_code}"
         soup = BeautifulSoup(resp.text, "html.parser")
-        for article in soup.select("article")[:10]:
+        for article in soup.select("article")[:8]:
             link_tag = article.find("a", href=True)
             title_tag = article.find(["h2", "h3"])
             if not link_tag or not title_tag:
@@ -79,7 +87,7 @@ def fetch_prtimes(keyword, topic_name):
 
 
 def fetch_serper_search(topic, settings):
-    """使用 Serper API 搜尋特設網站、售票網、音樂祭出演與合作公告（涵蓋過去一個月）"""
+    """使用 Serper API 搜尋特設網站、售票網、音樂祭出演與合作公告"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
@@ -88,7 +96,6 @@ def fetch_serper_search(topic, settings):
     if not raw_aliases:
         return [], None
 
-    # 自動補充去掉句點的變體（例如 tuki. -> 同時搜 tuki. 與 tuki）
     expanded_aliases = []
     for a in raw_aliases:
         if a and a not in expanded_aliases:
@@ -106,13 +113,11 @@ def fetch_serper_search(topic, settings):
     query_tasks = []
 
     if settings.get("enable_ticket_search", True):
-        # 1. 放寬全網活動、音樂祭出演名單、時間表與跨界合作搜尋
         query_tasks.append((
             "全網活動 / 音樂祭 / 合作情報",
             f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 特別企画 OR 発表) {excludes}",
             "qdr:m"
         ))
-        # 2. 日本售票網索引
         query_tasks.append((
             "日本售票網索引",
             f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp/pia/event OR site:t.livepocket.jp) {excludes}",
@@ -120,7 +125,6 @@ def fetch_serper_search(topic, settings):
         ))
 
     if settings.get("enable_press", True):
-        # Natalie 音樂/動漫情報網：涵蓋音樂祭名單、聯名與番組共演
         query_tasks.append((
             "Natalie 情報網",
             f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 発表) site:natalie.mu {excludes}",
@@ -140,7 +144,7 @@ def fetch_serper_search(topic, settings):
             resp = requests.post(
                 "https://google.serper.dev/search",
                 headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
-                json={"q": q, "gl": "jp", "hl": "ja", "num": 10, "tbs": time_range},
+                json={"q": q, "gl": "jp", "hl": "ja", "num": 8, "tbs": time_range},
                 timeout=15
             )
             if resp.status_code != 200:
@@ -174,7 +178,7 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
             api_url = f"https://api.apify.com/v2/acts/apidojo~tweet-scraper/run-sync-get-dataset-items?token={token}"
             payload = {
                 "startUrls": [f"https://x.com/{handle_clean}"],
-                "maxItems": 15,
+                "maxItems": 12,
                 "sort": "Latest"
             }
             resp = requests.post(api_url, json=payload, timeout=45)
@@ -204,8 +208,8 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
     return results, None
 
 
-def summarize_with_gemini(raw_items, regions):
-    """呼叫 Gemini 3.5 系列模型進行跨語言合併與繁體中文摘要"""
+def summarize_with_gemini(raw_items, regions, existing_events):
+    """呼叫 Gemini 3.5 系列模型進行跨語言合併、歷史去重與繁體中文摘要"""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not raw_items:
         return [], None
@@ -213,18 +217,28 @@ def summarize_with_gemini(raw_items, regions):
     client = genai.Client(api_key=api_key)
     region_str = "、".join(regions) if regions else "全日本"
 
+    # 整理既有的活動清單供 Gemini 比對去重
+    existing_summary = [
+        {"topic": e.get("topic"), "title": e.get("title"), "dates": e.get("dates"), "venue": e.get("venue")}
+        for e in existing_events[:60]
+    ]
+
     prompt = f"""
-你是一位專業的日本活動與展覽情報分析師。請分析以下從日本社群、新聞稿、美術館資料庫與售票網抓回來的原始情報清單（今天日期為 {TODAY_STR}）。
+你是一位專業的日本活動與展覽情報分析師。請分析以下抓回來的原始情報清單（今天日期為 {TODAY_STR}）。
 
 任務要求：
-1. **保留所有重要活動與合作**：包含個人演唱會、音樂祭出演（如 COUNTDOWN JAPAN 等）、聯名企劃、特別合作舞台、對談或番組共演、快閃店與展覽。僅剔除純模型公仔開賣廣告、二手轉賣與已結束的舊活動。
-2. **跨語言同活動合併（去重）**：若同一場展覽、音樂祭出演或合作活動同時出現日文官網、X 貼文與新聞稿，請合併為單一筆活動紀錄，保留最完整的官方或售票連結。
-3. **偏好地區加權**：使用者特別關注「{region_str}」的場次，請在地點欄位清楚標註城市與場館名稱。
-4. **購票難度與門檻提示**：
+1. **嚴格比對既有歷史清單（防重複）**：
+   以下是資料庫中「已經收錄過」的活動清單：
+   {json.dumps(existing_summary, ensure_ascii=False)}
+   若本次抓到的資料與上述既有清單是**同一場活動或同一場巡演/展覽**（即使來源網址不同，例如一個是官網、一個是 Lawson Ticket 或 PR TIMES），**請直接忽略不要輸出**！只有在「全新活動」或「既有巡演/展覽新增了全新的城市場次/重大新情報」時才輸出。
+2. **本批資料內部合併（去重）**：若本批原始資料中，同一場展覽、音樂祭出演或合作活動同時出現日文官網、X 貼文、售票網與新聞稿，請務必合併為單一筆紀錄，保留最完整的官方或售票連結。
+3. **保留所有重要活動與合作**：包含個人演唱會、音樂祭出演（如 COUNTDOWN JAPAN 等）、聯名企劃、特別合作舞台、對談或番組共演、快閃店與展覽。僅剔除純模型公仔開賣廣告、二手轉賣與已結束的舊活動。
+4. **偏好地區加權**：使用者特別關注「{region_str}」的場次，請在地點欄位清楚標註城市與場館名稱。
+5. **購票難度與門檻提示**：
    - 若涉及 e+ (eplus.jp) 或 Ticket Pia (t.pia.jp)，提示「⚠️ 需日本手機簡訊驗證 / 留意海外刷卡限制」。
    - 若為 Lawson Ticket (l-tike.com)、LivePocket、Jフェス官方App或現場購票，提示「✅ 可超商取票或海外購票 / 依官方指定方式購票」。
    - 若僅公布特設網站尚未開賣或為節目/合作企劃，提示「⏳ 敬請留意後續情報與播放時間」。
-5. **全程使用台灣繁體中文**輸出 JSON 陣列，格式如下（若無符合條件的新活動，請回傳空陣列 `[]`）：
+6. **全程使用台灣繁體中文**輸出 JSON 陣列（若無符合條件的新活動，請回傳空陣列 `[]`）：
 [
   {{
     "topic": "所屬追蹤主題名稱",
@@ -252,11 +266,11 @@ def summarize_with_gemini(raw_items, regions):
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
-                        temperature=0.2
+                        temperature=0.1
                     )
                 )
                 parsed = json.loads(response.text)
-                print(f"Gemini ({model_name}) 解析成功，共萃取出 {len(parsed)} 筆新活動。")
+                print(f"Gemini ({model_name}) 解析成功，共萃取出 {len(parsed)} 筆不重複新活動。")
                 return (parsed if isinstance(parsed, list) else []), None
             except Exception as e:
                 wait_sec = 10 * (attempt + 1)
@@ -377,12 +391,15 @@ def send_email_report(recipient, events, warnings):
 def main():
     config = load_json(CONFIG_FILE, {"settings": {}, "topics": []})
     history_data = load_json(EVENTS_FILE, {"last_updated": "", "events": []})
-    existing_ids = {ev.get("id") for ev in history_data.get("events", []) if ev.get("id")}
-    existing_urls = {ev.get("url") for ev in history_data.get("events", []) if ev.get("url")}
+    existing_events = history_data.get("events", [])
+    existing_ids = {ev.get("id") for ev in existing_events if ev.get("id")}
+    existing_urls = {ev.get("url") for ev in existing_events if ev.get("url")}
+    existing_norm_titles = {normalize_title(ev.get("title", "")) for ev in existing_events if ev.get("title")}
 
     settings = config.get("settings", {})
     regions = settings.get("regions", [])
-    raw_pool = []
+    balanced_pool = []
+    seen_urls = set()
     warnings = []
 
     for topic in config.get("topics", []):
@@ -392,54 +409,63 @@ def main():
         t_name = topic.get("name", "未命名主題")
         cat = topic.get("category", "exhibition")
         aliases = topic.get("aliases", [])
-        search_kws = aliases[:3] if aliases else [t_name]
+        search_kws = aliases[:2] if aliases else [t_name]
+        topic_items = []
 
         if settings.get("enable_press", True):
             for kw in search_kws:
                 items, err = fetch_prtimes(kw, t_name)
                 if err:
                     warnings.append(err)
-                raw_pool.extend(items)
+                topic_items.extend(items)
                 time.sleep(1)
 
         items_s, err_s = fetch_serper_search(topic, settings)
         if err_s:
             warnings.append(err_s)
-        raw_pool.extend(items_s)
+        topic_items.extend(items_s)
 
         if settings.get("enable_sns", True) and topic.get("x_accounts"):
             items_x, err_x = fetch_apify_x_accounts(topic["x_accounts"], t_name, cat)
             if err_x:
                 warnings.append(err_x)
-            raw_pool.extend(items_x)
+            topic_items.extend(items_x)
 
-    fresh_raw = []
-    seen_urls = set()
-    for item in raw_pool:
-        u = item.get("url", "").strip()
-        if not u or u in existing_urls or u in seen_urls:
-            continue
-        seen_urls.add(u)
-        fresh_raw.append(item)
+        # 每個追蹤主題公平保留最多 12 筆最新未看過網址，避免前方歌手主題吃光所有名額
+        topic_fresh = []
+        for item in topic_items:
+            u = item.get("url", "").strip()
+            if not u or u in existing_urls or u in seen_urls:
+                continue
+            seen_urls.add(u)
+            topic_fresh.append(item)
+            if len(topic_fresh) >= 12:
+                break
 
-    print(f"共抓取 {len(raw_pool)} 筆原始資料，過濾已知網址後剩餘 {len(fresh_raw)} 筆待 AI 分析。")
+        balanced_pool.extend(topic_fresh)
 
-    curated_events, ai_warn = summarize_with_gemini(fresh_raw[:60], regions)
+    print(f"各主題公平配額後，共取得 {len(balanced_pool)} 筆不重複網址待 AI 分析。")
+
+    curated_events, ai_warn = summarize_with_gemini(balanced_pool, regions, existing_events)
     if ai_warn:
         warnings.append(ai_warn)
 
     new_events = []
     for ev in curated_events:
         ev_id = make_id(ev.get("title", "") + ev.get("url", ""))
-        if ev_id in existing_ids or ev.get("url") in existing_urls:
+        norm_t = normalize_title(ev.get("title", ""))
+        # 網址、ID 或正規化標題任一重複即跳過
+        if ev_id in existing_ids or ev.get("url") in existing_urls or (norm_t and norm_t in existing_norm_titles):
             continue
+        if norm_t:
+            existing_norm_titles.add(norm_t)
         ev["id"] = ev_id
         ev["discovered_at"] = TODAY_STR
         ev["archived"] = False
         new_events.append(ev)
 
     if new_events:
-        history_data["events"] = new_events + history_data.get("events", [])
+        history_data["events"] = new_events + existing_events
     history_data["last_updated"] = NOW_TW.strftime("%Y-%m-%d %H:%M:%S")
     save_json(EVENTS_FILE, history_data)
 

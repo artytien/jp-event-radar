@@ -1,6 +1,62 @@
 {
-  "last_updated": "2026-12-10 19:32:20",
+  "last_updated": "2026-12-10 19:44:40",
   "events": [
+    {
+      "topic": "tuki.",
+      "title": "FM802 ROCK FESTIVAL RADIO CRAZY 2026",
+      "status": "出演決定",
+      "dates": "2026/12/26～2026/12/28",
+      "venue": "大阪府 大阪市・インテックス大阪 (L-STAGE)",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 依官方指定方式購票",
+      "summary": "tuki. 將於 12 月 26 日登上大阪搖滾跨年音樂祭 RADIO CRAZY 的 L-STAGE 演出。",
+      "url": "https://prtimes.jp/main/html/rd/p/000000500.000088611.html",
+      "source": "PR TIMES 新聞稿 + Natalie 情報網",
+      "id": "f0bedab15f027d5e",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
+    {
+      "topic": "tuki.",
+      "title": "TV動畫《BLUESKY / ブレス》片頭曲合作「ぶんしゃからか」",
+      "status": "聯名企劃",
+      "dates": "播出時間未定",
+      "venue": "日本電視動畫平台",
+      "ticket_tip": "⏳ 敬請留意後續情報與播放時間",
+      "summary": "動畫《BLUESKY》公開第2彈PV，宣佈片頭曲將採用 tuki. 演唱的新曲「ぶんしゃからか」。",
+      "url": "https://natalie.mu/music/gallery/news/700812/2296267",
+      "source": "Natalie 情報網",
+      "id": "ab4c01e886f20ead",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
+    {
+      "topic": "Ado",
+      "title": "Ado的歌唱吧巡迴 2027（Adoの歌ってみたツアー2027）",
+      "status": "抽票中",
+      "dates": "2027/01/10～2027/01/11（首波東京場）",
+      "venue": "東京都・有明アリーナ",
+      "ticket_tip": "⚠️ 需日本手機簡訊驗證 / 留意海外刷卡限制 (LAWSON TICKET LEncore先行抽選)",
+      "summary": "紀念 Ado 歌い手出道10周年，展開全3地區共6場的全國巡迴，東京有明競技場首場抽選至 12/15 止。",
+      "url": "https://www.google.com/goto?url=CAEScQHEIkXXTJNh2k_cL8J8GoLarG2Hlvr2XwHa3T4SlQb-42dXsD_yYsVe-J1E1SYzVOZw5PvtaNRHhXdAVcBoDq21a1DK2cgCCp9Bnzh8SX-Qr1ZglBBlY1kNnXNY9t6dhGORtYmuG5tZ6q0J2mwFc73W",
+      "source": "全網活動 / 音樂祭 / 合作情報 + 日本售票網索引",
+      "id": "d8008d53ee4ca106",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
+    {
+      "topic": "Ado",
+      "title": "Ado的歌唱吧專輯 第二彈（Adoの歌ってみたアルバム その2）發行",
+      "status": "即將開賣",
+      "dates": "2026/12/23",
+      "venue": "日本全國唱片行與線上音樂串流",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 依官方指定方式購票",
+      "summary": "Ado 封面翻唱專輯第二彈確定於 12 月 23 日正式發行，收錄曲目與跨fade試聽影像已全面公開。",
+      "url": "https://www.facebook.com/ado1024.official/posts/gerende-ga-tokeru-hodo-koi-shitai-live-ver-special-bonus-track-on-the-cd-ados-ut/122262706256104840/",
+      "source": "全網活動 / 音樂祭 / 合作情報",
+      "id": "59df9289d558554f",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
     {
       "topic": "tuki.",
       "title": "FM802 RADIO CRAZY 2026",

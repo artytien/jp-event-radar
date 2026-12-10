@@ -1,6 +1,34 @@
 {
-  "last_updated": "2026-12-10 19:15:16",
+  "last_updated": "2026-12-10 19:32:20",
   "events": [
+    {
+      "topic": "tuki.",
+      "title": "FM802 RADIO CRAZY 2026",
+      "status": "出演決定",
+      "dates": "2026/12/26～2026/12/27",
+      "venue": "大阪府 インテックス大阪",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 依官方指定方式購票",
+      "summary": "tuki.將於12月26日登陸FM802大型搖滾忘年會音樂祭「RADIO CRAZY」的L-STAGE演出！",
+      "url": "https://prtimes.jp/main/html/rd/p/000000492.000088611.html",
+      "source": "Natalie 情報網 + PR TIMES 新聞稿",
+      "id": "4ab1282f15f522ac",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
+    {
+      "topic": "Ado",
+      "title": "Adoの歌ってみたツアー2027",
+      "status": "抽票中",
+      "dates": "2027/01/10～2027/01/11（東京場）",
+      "venue": "東京都 有明アリーナ",
+      "ticket_tip": "⚠️ 需日本手機簡訊驗證 / 留意海外刷卡限制（Lawson Ticket Lencove先行抽選）",
+      "summary": "Ado展開全3處、共6公演的「歌ってみたツアー2027」，現正進行LEncore與HMV高級會員抽選！",
+      "url": "https://t.pia.jp/",
+      "source": "羅森售票網 (Lawson Ticket) + 日本售票網索引",
+      "id": "f778910db23eca1d",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
     {
       "topic": "tuki.",
       "title": "JR東海×tuki. 新幹線で行く「秋の修学旅行〜天体観測〜」特別公演『星降る晩餐会』",

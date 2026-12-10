@@ -26,7 +26,7 @@ HEADERS = {
 }
 
 EXHIBITION_KEYWORDS = ["展", "博覧会", "ポップアップ", "POP UP", "開催", "コラボ", "ミュージアム", "特設", "入場", "整理券", "先行"]
-ARTIST_KEYWORDS = ["ツアー", "ライブ", "LIVE", "フェス", "出演", "COUNTDOWN", "コラボ", "チケット", "先行抽選", "公演"]
+ARTIST_KEYWORDS = ["ツアー", "ライブ", "LIVE", "フェス", "出演", "COUNTDOWN", "コラボ", "チケット", "先行抽選", "公演", "共演", "ゲスト"]
 
 
 def load_json(path, default):
@@ -84,24 +84,32 @@ def fetch_serper_search(topic, settings):
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
 
-    aliases = topic.get("aliases", [])
-    if not aliases:
+    raw_aliases = topic.get("aliases", [])
+    if not raw_aliases:
         return [], None
 
-    # 針對純英文短名（如 tuki.）同時保留精準搜尋，避免漏掉跨界合作或音樂祭
-    aliases_expr = " OR ".join([f'"{a}"' for a in aliases[:6]])
+    # 自動補充去掉句點的變體（例如 tuki. -> 同時搜 tuki. 與 tuki）
+    expanded_aliases = []
+    for a in raw_aliases:
+        if a and a not in expanded_aliases:
+            expanded_aliases.append(a)
+        stripped = a.rstrip(".")
+        if stripped and stripped not in expanded_aliases:
+            expanded_aliases.append(stripped)
+
+    aliases_expr = " OR ".join([f'"{a}"' for a in expanded_aliases[:7]])
     cat = topic.get("category", "exhibition")
-    act_words = EXHIBITION_KEYWORDS[:6] if cat in ("exhibition", "art") else ARTIST_KEYWORDS[:6]
+    act_words = EXHIBITION_KEYWORDS[:7] if cat in ("exhibition", "art") else ARTIST_KEYWORDS[:8]
     act_expr = " OR ".join(act_words)
     excludes = " ".join([f'-"{ex}"' for ex in topic.get("exclude", [])])
 
     query_tasks = []
 
     if settings.get("enable_ticket_search", True):
-        # 1. 活動、音樂祭出演、合作企劃與特設網站（放寬至過去一個月 qdr:m）
+        # 1. 放寬全網活動、音樂祭出演名單、時間表與跨界合作搜尋
         query_tasks.append((
             "全網活動 / 音樂祭 / 合作情報",
-            f"({aliases_expr}) ({act_expr}) (特設サイト OR 開催決定 OR 出演決定 OR チケット OR コラボ) {excludes}",
+            f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 特別企画 OR 発表) {excludes}",
             "qdr:m"
         ))
         # 2. 日本售票網索引
@@ -112,9 +120,10 @@ def fetch_serper_search(topic, settings):
         ))
 
     if settings.get("enable_press", True):
+        # Natalie 音樂/動漫情報網：涵蓋音樂祭名單、聯名與番組共演
         query_tasks.append((
             "Natalie 情報網",
-            f"({aliases_expr}) ({act_expr}) site:natalie.mu {excludes}",
+            f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 発表) site:natalie.mu {excludes}",
             "qdr:m"
         ))
 
@@ -208,7 +217,7 @@ def summarize_with_gemini(raw_items, regions):
 你是一位專業的日本活動與展覽情報分析師。請分析以下從日本社群、新聞稿、美術館資料庫與售票網抓回來的原始情報清單（今天日期為 {TODAY_STR}）。
 
 任務要求：
-1. **保留所有重要活動與合作**：包含個人演唱會、音樂祭出演（如 COUNTDOWN JAPAN 等）、聯名企劃、特別合作舞台或對談節目、快閃店與展覽。僅剔除純模型公仔開賣廣告、二手轉賣與已結束的舊活動。
+1. **保留所有重要活動與合作**：包含個人演唱會、音樂祭出演（如 COUNTDOWN JAPAN 等）、聯名企劃、特別合作舞台、對談或番組共演、快閃店與展覽。僅剔除純模型公仔開賣廣告、二手轉賣與已結束的舊活動。
 2. **跨語言同活動合併（去重）**：若同一場展覽、音樂祭出演或合作活動同時出現日文官網、X 貼文與新聞稿，請合併為單一筆活動紀錄，保留最完整的官方或售票連結。
 3. **偏好地區加權**：使用者特別關注「{region_str}」的場次，請在地點欄位清楚標註城市與場館名稱。
 4. **購票難度與門檻提示**：
@@ -383,7 +392,6 @@ def main():
         t_name = topic.get("name", "未命名主題")
         cat = topic.get("category", "exhibition")
         aliases = topic.get("aliases", [])
-        # 同時支援日文與英文別名（最多取前 3 個）
         search_kws = aliases[:3] if aliases else [t_name]
 
         if settings.get("enable_press", True):
@@ -416,7 +424,6 @@ def main():
 
     print(f"共抓取 {len(raw_pool)} 筆原始資料，過濾已知網址後剩餘 {len(fresh_raw)} 筆待 AI 分析。")
 
-    # 提高單次送交 Gemini 的資料上限至 60 筆，避免歌手合作與音樂祭情報被截斷
     curated_events, ai_warn = summarize_with_gemini(fresh_raw[:60], regions)
     if ai_warn:
         warnings.append(ai_warn)

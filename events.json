@@ -1,6 +1,20 @@
 {
-  "last_updated": "2026-12-10 19:44:40",
+  "last_updated": "2026-12-10 19:50:15",
   "events": [
+    {
+      "topic": "日本藝文・古典怪異特展",
+      "title": "體驗型展覽《墜入地獄展》東京場（地獄に堕ちる展）",
+      "status": "展覽進行中",
+      "dates": "2027/01/29起",
+      "venue": "東京都（詳細場館請參閱官網）",
+      "ticket_tip": "⏳ 敬請留意後續情報與售票方式",
+      "summary": "以最先端技術重現國寶級地獄繪圖的體驗型展覽，繼大阪好評後移師東京展出！",
+      "url": "https://prtimes.jp/main/html/rd/p/000000004.000189703.html",
+      "source": "PR TIMES 新聞稿",
+      "id": "dd52d0e260cd86e3",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
     {
       "topic": "tuki.",
       "title": "FM802 ROCK FESTIVAL RADIO CRAZY 2026",

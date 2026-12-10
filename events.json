@@ -1,6 +1,62 @@
 {
-  "last_updated": "2026-12-10 19:09:30",
+  "last_updated": "2026-12-10 19:15:16",
   "events": [
+    {
+      "topic": "tuki.",
+      "title": "JR東海×tuki. 新幹線で行く「秋の修学旅行〜天体観測〜」特別公演『星降る晩餐会』",
+      "status": "出演決定",
+      "dates": "2026/12/20",
+      "venue": "神奈川県（詳細会場は特設サイト参照）",
+      "ticket_tip": "⚠️ 需日本手機簡訊驗證 / 留意海外刷卡限制",
+      "summary": "由tuki.與虛擬偶像星街すいせい共同出演的一夜限定特別live活動。",
+      "url": "https://recommend.jr-central.co.jp/oshi-tabi/tuki/",
+      "source": "JR東海特設網站 + Ticket Pia",
+      "id": "6dad7d65d777704a",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
+    {
+      "topic": "tuki.",
+      "title": "FM802 RADIO CRAZY 2026 (L-STAGE 出演)",
+      "status": "出演決定",
+      "dates": "2026/12/26",
+      "venue": "大阪府（インテックス大阪）",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 依官方指定方式購票",
+      "summary": "tuki.將於年底大型搖滾音樂祭「RADIO CRAZY」的L-STAGE登場演出。",
+      "url": "https://prtimes.jp/main/html/rd/p/000000501.000088611.html",
+      "source": "Natalie 情報網 + PR TIMES 新聞稿",
+      "id": "75e77f412c630610",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
+    {
+      "topic": "tuki.",
+      "title": "電視動畫《ブレス》オープニングテーマ担当",
+      "status": "聯名企劃",
+      "dates": "2027/01/08起",
+      "venue": "日本富士電視台 “ノイタミナ” 枠",
+      "ticket_tip": "⏳ 敬請留意後續情報與播放時間",
+      "summary": "tuki.新曲《ぶんしゃからか》確定擔任2027年1月開播動畫《ブレス》片頭曲。",
+      "url": "https://natalie.mu/music/news/701662",
+      "source": "Natalie 情報網",
+      "id": "c07b924c2062c4eb",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
+    {
+      "topic": "Ado",
+      "title": "Adoの歌ってみたツアー2027",
+      "status": "抽票中",
+      "dates": "2027/01/10～2027/01/11（東京場）",
+      "venue": "東京都 有明アリーナ",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 依官方指定方式購票（ローチケ先行抽選受付中）",
+      "summary": "Ado展開全3箇所、全6公演的「歌ってみたツアー2027」，現正進行LAWSON TICKET先行抽選。",
+      "url": "https://l-tike.com/search/?sstat=1%2C2%2C3&stype=5",
+      "source": "ローチケ（ローソンチケット）",
+      "id": "6e13d74f9c74eff3",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
     {
       "topic": "tuki.",
       "title": "JR東海×tuki. 新幹線で行く「秋の修学旅行〜天体観測〜」",

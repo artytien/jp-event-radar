@@ -17,6 +17,20 @@
   },
   "topics": [
     {
+      "id": "topic-1796901279006",
+      "name": "tuki.",
+      "category": "music",
+      "aliases": [
+        "tuki.",
+        "晩餐歌"
+      ],
+      "x_accounts": [
+        "@tuki_music_"
+      ],
+      "exclude": [],
+      "enabled": true
+    },
+    {
       "id": "topic-1796737453095",
       "name": "Ado",
       "category": "music",

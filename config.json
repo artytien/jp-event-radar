@@ -17,18 +17,6 @@
   },
   "topics": [
     {
-      "id": "topic-1796900943894",
-      "name": "tuki.",
-      "category": "music",
-      "aliases": [
-        "tuki.",
-        "晚餐歌"
-      ],
-      "x_accounts": [],
-      "exclude": [],
-      "enabled": true
-    },
-    {
       "id": "topic-1796737453095",
       "name": "Ado",
       "category": "music",

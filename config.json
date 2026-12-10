@@ -124,22 +124,6 @@
         "古本販売"
       ],
       "enabled": true
-    },
-    {
-      "id": "tuki",
-      "name": "tuki.",
-      "category": "artist",
-      "aliases": [
-        "tuki."
-      ],
-      "x_accounts": [
-        "tuki_music_"
-      ],
-      "exclude": [
-        "カラオケ",
-        "歌ってみた"
-      ],
-      "enabled": true
     }
   ]
 }

@@ -26,7 +26,7 @@ HEADERS = {
 }
 
 EXHIBITION_KEYWORDS = ["展", "博覧会", "ポップアップ", "POP UP", "開催", "コラボ", "ミュージアム", "特設", "入場", "整理券", "先行"]
-ARTIST_KEYWORDS = ["ツアー", "ライブ", "LIVE", "フェス", "チケット", "先行抽選", "プレオーダー", "一般発売", "公演", "会場"]
+ARTIST_KEYWORDS = ["ツアー", "ライブ", "LIVE", "フェス", "出演", "COUNTDOWN", "コラボ", "チケット", "先行抽選", "公演"]
 
 
 def load_json(path, default):
@@ -55,7 +55,7 @@ def fetch_prtimes(keyword, topic_name):
         if resp.status_code != 200:
             return results, f"PR TIMES HTTP {resp.status_code}"
         soup = BeautifulSoup(resp.text, "html.parser")
-        for article in soup.select("article")[:8]:
+        for article in soup.select("article")[:10]:
             link_tag = article.find("a", href=True)
             title_tag = article.find(["h2", "h3"])
             if not link_tag or not title_tag:
@@ -79,33 +79,36 @@ def fetch_prtimes(keyword, topic_name):
 
 
 def fetch_serper_search(topic, settings):
-    """使用 Serper API 搜尋特設網站、售票網，以及透過 site: 搜尋 Natalie 與日本美術館情報網"""
+    """使用 Serper API 搜尋特設網站、售票網、音樂祭出演與合作公告（涵蓋過去一個月）"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
 
-    aliases_expr = " OR ".join([f'"{a}"' for a in topic.get("aliases", [])[:6]])
-    if not aliases_expr:
+    aliases = topic.get("aliases", [])
+    if not aliases:
         return [], None
 
+    # 針對純英文短名（如 tuki.）同時保留精準搜尋，避免漏掉跨界合作或音樂祭
+    aliases_expr = " OR ".join([f'"{a}"' for a in aliases[:6]])
     cat = topic.get("category", "exhibition")
-    act_words = EXHIBITION_KEYWORDS[:5] if cat in ("exhibition", "art") else ARTIST_KEYWORDS[:5]
+    act_words = EXHIBITION_KEYWORDS[:6] if cat in ("exhibition", "art") else ARTIST_KEYWORDS[:6]
     act_expr = " OR ".join(act_words)
     excludes = " ".join([f'-"{ex}"' for ex in topic.get("exclude", [])])
 
     query_tasks = []
 
-    # 1. 特設網站、售票網、Natalie 娛樂情報網（透過 Serper 繞過防爬蟲驗證）
     if settings.get("enable_ticket_search", True):
+        # 1. 活動、音樂祭出演、合作企劃與特設網站（放寬至過去一個月 qdr:m）
         query_tasks.append((
-            "全網特設站 / 售票網",
-            f"({aliases_expr}) ({act_expr}) (特設サイト OR 開催決定 OR チケット) {excludes}",
-            "qdr:w"
+            "全網活動 / 音樂祭 / 合作情報",
+            f"({aliases_expr}) ({act_expr}) (特設サイト OR 開催決定 OR 出演決定 OR チケット OR コラボ) {excludes}",
+            "qdr:m"
         ))
+        # 2. 日本售票網索引
         query_tasks.append((
             "日本售票網索引",
             f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp/pia/event OR site:t.livepocket.jp) {excludes}",
-            "qdr:w"
+            "qdr:m"
         ))
 
     if settings.get("enable_press", True):
@@ -115,7 +118,6 @@ def fetch_serper_search(topic, settings):
             "qdr:m"
         ))
 
-    # 2. 日本全國美術館情報網（針對藝文與展覽類）
     if settings.get("enable_museum", True) and cat in ("exhibition", "art"):
         query_tasks.append((
             "日本美術館情報網",
@@ -129,7 +131,7 @@ def fetch_serper_search(topic, settings):
             resp = requests.post(
                 "https://google.serper.dev/search",
                 headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
-                json={"q": q, "gl": "jp", "hl": "ja", "num": 8, "tbs": time_range},
+                json={"q": q, "gl": "jp", "hl": "ja", "num": 10, "tbs": time_range},
                 timeout=15
             )
             if resp.status_code != 200:
@@ -163,7 +165,7 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
             api_url = f"https://api.apify.com/v2/acts/apidojo~tweet-scraper/run-sync-get-dataset-items?token={token}"
             payload = {
                 "startUrls": [f"https://x.com/{handle_clean}"],
-                "maxItems": 12,
+                "maxItems": 15,
                 "sort": "Latest"
             }
             resp = requests.post(api_url, json=payload, timeout=45)
@@ -194,7 +196,7 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
 
 
 def summarize_with_gemini(raw_items, regions):
-    """呼叫 Gemini 3.5 系列模型進行跨語言合併與繁體中文摘要（含長間隔重試）"""
+    """呼叫 Gemini 3.5 系列模型進行跨語言合併與繁體中文摘要"""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not raw_items:
         return [], None
@@ -206,25 +208,25 @@ def summarize_with_gemini(raw_items, regions):
 你是一位專業的日本活動與展覽情報分析師。請分析以下從日本社群、新聞稿、美術館資料庫與售票網抓回來的原始情報清單（今天日期為 {TODAY_STR}）。
 
 任務要求：
-1. **過濾無關雜訊**：剔除純模型公仔開賣廣告、二手轉賣、已過期舊活動，以及與展覽/演唱會/快閃店/聯名活動無關的內容。
-2. **跨語言同活動合併（去重）**：若同一場展覽或演出同時出現日文官網、X 貼文與新聞稿，請合併為單一筆活動紀錄，保留最完整的官方或售票連結。
+1. **保留所有重要活動與合作**：包含個人演唱會、音樂祭出演（如 COUNTDOWN JAPAN 等）、聯名企劃、特別合作舞台或對談節目、快閃店與展覽。僅剔除純模型公仔開賣廣告、二手轉賣與已結束的舊活動。
+2. **跨語言同活動合併（去重）**：若同一場展覽、音樂祭出演或合作活動同時出現日文官網、X 貼文與新聞稿，請合併為單一筆活動紀錄，保留最完整的官方或售票連結。
 3. **偏好地區加權**：使用者特別關注「{region_str}」的場次，請在地點欄位清楚標註城市與場館名稱。
 4. **購票難度與門檻提示**：
    - 若涉及 e+ (eplus.jp) 或 Ticket Pia (t.pia.jp)，提示「⚠️ 需日本手機簡訊驗證 / 留意海外刷卡限制」。
-   - 若為 Lawson Ticket (l-tike.com)、LivePocket 或百貨免費入場/現場購票，提示「✅ 可超商取票或海外購票 / 免費入場」。
-   - 若僅公布特設網站尚未開賣，提示「⏳ 敬請留意後續售票解禁」。
+   - 若為 Lawson Ticket (l-tike.com)、LivePocket、Jフェス官方App或現場購票，提示「✅ 可超商取票或海外購票 / 依官方指定方式購票」。
+   - 若僅公布特設網站尚未開賣或為節目/合作企劃，提示「⏳ 敬請留意後續情報與播放時間」。
 5. **全程使用台灣繁體中文**輸出 JSON 陣列，格式如下（若無符合條件的新活動，請回傳空陣列 `[]`）：
 [
   {{
     "topic": "所屬追蹤主題名稱",
     "title": "活動完整繁體中文名稱（可保留日文副標）",
-    "status": "抽票中 / 即將開賣 / 展覽進行中 / 情報解禁",
-    "dates": "活動展期或演出日期（例如 2026/12/16～2027/01/05）",
-    "venue": "城市與具體場館名稱",
+    "status": "抽票中 / 即將開賣 / 出演決定 / 聯名企劃 / 展覽進行中",
+    "dates": "活動展期或演出日期（例如 2026/12/28～2026/12/31）",
+    "venue": "城市與具體場館名稱（或線上/節目平台）",
     "ticket_tip": "購票方式與海外購票難度提示",
-    "summary": "60字以內精簡重點（包含特別場次、聯名亮點或抽選截止日）",
+    "summary": "60字以內精簡重點（包含特別場次、合作對象或抽選截止日）",
     "url": "最主要的官方特設網站或售票網址",
-    "source": "情報來源（如：官方 X + PR TIMES）"
+    "source": "情報來源（如：Natalie 情報網 + PR TIMES）"
   }}
 ]
 
@@ -322,7 +324,6 @@ def send_email_report(recipient, events, warnings):
     </html>
     """
 
-    # 1. 優先使用 Resend HTTPS API 寄信
     if resend_key and to_addr:
         try:
             resp = requests.post(
@@ -347,7 +348,6 @@ def send_email_report(recipient, events, warnings):
         except Exception as e:
             print(f"Resend API 連線異常: {e}")
 
-    # 2. 備援：Gmail SMTP
     if gmail_user and gmail_pass and to_addr:
         try:
             msg = MIMEMultipart("alternative")
@@ -383,10 +383,9 @@ def main():
         t_name = topic.get("name", "未命名主題")
         cat = topic.get("category", "exhibition")
         aliases = topic.get("aliases", [])
-        jp_keywords = [a for a in aliases if any("\u3040" <= ch <= "\u30ff" or "\u4e00" <= ch <= "\u9fff" for ch in a)]
-        search_kws = (jp_keywords[:2] if jp_keywords else aliases[:2])
+        # 同時支援日文與英文別名（最多取前 3 個）
+        search_kws = aliases[:3] if aliases else [t_name]
 
-        # 1. 日本新聞稿總源頭 PR TIMES
         if settings.get("enable_press", True):
             for kw in search_kws:
                 items, err = fetch_prtimes(kw, t_name)
@@ -395,13 +394,11 @@ def main():
                 raw_pool.extend(items)
                 time.sleep(1)
 
-        # 2. Serper API 站內搜尋（涵蓋特設站、售票網、Natalie 與日本美術館情報網）
         items_s, err_s = fetch_serper_search(topic, settings)
         if err_s:
             warnings.append(err_s)
         raw_pool.extend(items_s)
 
-        # 3. 官方 X 帳號動態抓取
         if settings.get("enable_sns", True) and topic.get("x_accounts"):
             items_x, err_x = fetch_apify_x_accounts(topic["x_accounts"], t_name, cat)
             if err_x:
@@ -419,7 +416,8 @@ def main():
 
     print(f"共抓取 {len(raw_pool)} 筆原始資料，過濾已知網址後剩餘 {len(fresh_raw)} 筆待 AI 分析。")
 
-    curated_events, ai_warn = summarize_with_gemini(fresh_raw[:45], regions)
+    # 提高單次送交 Gemini 的資料上限至 60 筆，避免歌手合作與音樂祭情報被截斷
+    curated_events, ai_warn = summarize_with_gemini(fresh_raw[:60], regions)
     if ai_warn:
         warnings.append(ai_warn)
 

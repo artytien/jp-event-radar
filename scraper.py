@@ -63,7 +63,7 @@ def fetch_prtimes(keyword, topic_name):
         if resp.status_code != 200:
             return results, f"PR TIMES HTTP {resp.status_code}"
         soup = BeautifulSoup(resp.text, "html.parser")
-        for article in soup.select("article")[:8]:
+        for article in soup.select("article")[:6]:
             link_tag = article.find("a", href=True)
             title_tag = article.find(["h2", "h3"])
             if not link_tag or not title_tag:
@@ -87,7 +87,7 @@ def fetch_prtimes(keyword, topic_name):
 
 
 def fetch_serper_search(topic, settings):
-    """使用 Serper API 搜尋特設網站、售票網、音樂祭出演與合作公告"""
+    """使用 Serper API 搜尋特設網站、售票網、音樂祭出演與美術館特展"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
@@ -104,38 +104,42 @@ def fetch_serper_search(topic, settings):
         if stripped and stripped not in expanded_aliases:
             expanded_aliases.append(stripped)
 
-    aliases_expr = " OR ".join([f'"{a}"' for a in expanded_aliases[:7]])
+    aliases_expr = " OR ".join([f'"{a}"' for a in expanded_aliases[:8]])
     cat = topic.get("category", "exhibition")
-    act_words = EXHIBITION_KEYWORDS[:7] if cat in ("exhibition", "art") else ARTIST_KEYWORDS[:8]
+    is_exhibition_type = cat in ("exhibition", "art")
+    act_words = EXHIBITION_KEYWORDS[:7] if is_exhibition_type else ARTIST_KEYWORDS[:8]
     act_expr = " OR ".join(act_words)
     excludes = " ".join([f'-"{ex}"' for ex in topic.get("exclude", [])])
+
+    # 展覽與美術館通常提前數月公布，搜尋範圍放寬為一年內 (qdr:y)；演唱會與音樂祭維持一個月內 (qdr:m)
+    search_window = "qdr:y" if is_exhibition_type else "qdr:m"
 
     query_tasks = []
 
     if settings.get("enable_ticket_search", True):
         query_tasks.append((
-            "全網活動 / 音樂祭 / 合作情報",
+            "全網活動 / 展覽 / 演出情報",
             f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 特別企画 OR 発表) {excludes}",
-            "qdr:m"
+            search_window
         ))
         query_tasks.append((
             "日本售票網索引",
             f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp/pia/event OR site:t.livepocket.jp) {excludes}",
-            "qdr:m"
+            search_window
         ))
 
     if settings.get("enable_press", True):
         query_tasks.append((
             "Natalie 情報網",
             f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 発表) site:natalie.mu {excludes}",
-            "qdr:m"
+            search_window
         ))
 
-    if settings.get("enable_museum", True) and cat in ("exhibition", "art"):
+    if settings.get("enable_museum", True) and is_exhibition_type:
         query_tasks.append((
             "日本美術館情報網",
             f"({aliases_expr}) site:museum.or.jp {excludes}",
-            "qdr:m"
+            "qdr:y"
         ))
 
     results = []
@@ -153,6 +157,7 @@ def fetch_serper_search(topic, settings):
             for item in data.get("organic", []):
                 results.append({
                     "topic": topic["name"],
+                    "topic_category": cat,
                     "source": source_label,
                     "title": item.get("title", ""),
                     "url": item.get("link", ""),
@@ -198,6 +203,7 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
                 if has_link or has_kw:
                     results.append({
                         "topic": topic_name,
+                        "topic_category": category,
                         "source": f"官方 X (@{handle_clean})",
                         "title": text[:80].replace("\n", " "),
                         "url": tw_url,
@@ -217,7 +223,6 @@ def summarize_with_gemini(raw_items, regions, existing_events):
     client = genai.Client(api_key=api_key)
     region_str = "、".join(regions) if regions else "全日本"
 
-    # 整理既有的活動清單供 Gemini 比對去重
     existing_summary = [
         {"topic": e.get("topic"), "title": e.get("title"), "dates": e.get("dates"), "venue": e.get("venue")}
         for e in existing_events[:60]
@@ -230,26 +235,29 @@ def summarize_with_gemini(raw_items, regions, existing_events):
 1. **嚴格比對既有歷史清單（防重複）**：
    以下是資料庫中「已經收錄過」的活動清單：
    {json.dumps(existing_summary, ensure_ascii=False)}
-   若本次抓到的資料與上述既有清單是**同一場活動或同一場巡演/展覽**（即使來源網址不同，例如一個是官網、一個是 Lawson Ticket 或 PR TIMES），**請直接忽略不要輸出**！只有在「全新活動」或「既有巡演/展覽新增了全新的城市場次/重大新情報」時才輸出。
-2. **本批資料內部合併（去重）**：若本批原始資料中，同一場展覽、音樂祭出演或合作活動同時出現日文官網、X 貼文、售票網與新聞稿，請務必合併為單一筆紀錄，保留最完整的官方或售票連結。
-3. **保留所有重要活動與合作**：包含個人演唱會、音樂祭出演（如 COUNTDOWN JAPAN 等）、聯名企劃、特別合作舞台、對談或番組共演、快閃店與展覽。僅剔除純模型公仔開賣廣告、二手轉賣與已結束的舊活動。
-4. **偏好地區加權**：使用者特別關注「{region_str}」的場次，請在地點欄位清楚標註城市與場館名稱。
-5. **購票難度與門檻提示**：
-   - 若涉及 e+ (eplus.jp) 或 Ticket Pia (t.pia.jp)，提示「⚠️ 需日本手機簡訊驗證 / 留意海外刷卡限制」。
-   - 若為 Lawson Ticket (l-tike.com)、LivePocket、Jフェス官方App或現場購票，提示「✅ 可超商取票或海外購票 / 依官方指定方式購票」。
-   - 若僅公布特設網站尚未開賣或為節目/合作企劃，提示「⏳ 敬請留意後續情報與播放時間」。
+   若本次抓到的資料與上述既有清單是**同一場活動或同一場巡演/展覽**（即使來源網址不同），**請直接忽略不要輸出**！只有在「全新活動」或「既有巡展新增了不同城市會場（例如既有清單只有東京場，本次抓到大阪場）」時才輸出。
+2. **保留所有「尚未結束」的重要活動與展覽**：
+   - 包含目前**正在展出中**的美術館特展、即將於未來舉辦的展覽、個人演唱會、音樂祭出演、聯名企劃與特別共演。
+   - **僅剔除**：展期或演出日期**已完全結束（早於 {TODAY_STR}）**的過期活動、純模型公仔開賣廣告、二手轉賣。
+3. **本批資料內部合併（去重）**：若本批原始資料中，同一場展覽、音樂祭出演或合作活動同時出現日文官網、X 貼文、售票網與新聞稿，請合併為單一筆紀錄。
+4. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次（例如關東包含東京/神奈川/千葉/埼玉；關西包含大阪/京都/兵庫等），請在地點欄位清楚標註都道府縣與場館名稱。
+5. **自動判斷情報分類 (`category`)**：
+   - `art`：美術館、博物館、國寶、浮世繪、古典藝文特展。
+   - `music`：演唱會、巡演、音樂祭（フェス）、歌手共演或音樂節目。
+   - `exhibition`：動漫特展、快閃店（POP UP）、百貨聯名企劃。
 6. **全程使用台灣繁體中文**輸出 JSON 陣列（若無符合條件的新活動，請回傳空陣列 `[]`）：
 [
   {{
     "topic": "所屬追蹤主題名稱",
+    "category": "exhibition 或 music 或 art",
     "title": "活動完整繁體中文名稱（可保留日文副標）",
-    "status": "抽票中 / 即將開賣 / 出演決定 / 聯名企劃 / 展覽進行中",
-    "dates": "活動展期或演出日期（例如 2026/12/28～2026/12/31）",
-    "venue": "城市與具體場館名稱（或線上/節目平台）",
-    "ticket_tip": "購票方式與海外購票難度提示",
+    "status": "展覽進行中 / 抽票中 / 即將開賣 / 出演決定 / 聯名企劃",
+    "dates": "活動展期或演出日期（例如 2026/12/16～2027/01/15）",
+    "venue": "都道府縣與具體場館名稱",
+    "ticket_tip": "購票方式與海外購票難度提示（e+/Pia 提示需日本手機簡訊驗證；Lawson/現場/美術館購票提示可超商或現場購票）",
     "summary": "60字以內精簡重點（包含特別場次、合作對象或抽選截止日）",
     "url": "最主要的官方特設網站或售票網址",
-    "source": "情報來源（如：Natalie 情報網 + PR TIMES）"
+    "source": "情報來源（如：日本美術館情報網 + PR TIMES）"
   }}
 ]
 
@@ -409,7 +417,8 @@ def main():
         t_name = topic.get("name", "未命名主題")
         cat = topic.get("category", "exhibition")
         aliases = topic.get("aliases", [])
-        search_kws = aliases[:2] if aliases else [t_name]
+        # 完整輪詢所有別名（最多 8 個），不再只取前 2 個
+        search_kws = aliases[:8] if aliases else [t_name]
         topic_items = []
 
         if settings.get("enable_press", True):
@@ -417,8 +426,10 @@ def main():
                 items, err = fetch_prtimes(kw, t_name)
                 if err:
                     warnings.append(err)
+                for it in items:
+                    it["topic_category"] = cat
                 topic_items.extend(items)
-                time.sleep(1)
+                time.sleep(0.8)
 
         items_s, err_s = fetch_serper_search(topic, settings)
         if err_s:
@@ -431,7 +442,7 @@ def main():
                 warnings.append(err_x)
             topic_items.extend(items_x)
 
-        # 每個追蹤主題公平保留最多 12 筆最新未看過網址，避免前方歌手主題吃光所有名額
+        # 每個追蹤主題公平保留最多 14 筆最新未看過網址
         topic_fresh = []
         for item in topic_items:
             u = item.get("url", "").strip()
@@ -439,7 +450,7 @@ def main():
                 continue
             seen_urls.add(u)
             topic_fresh.append(item)
-            if len(topic_fresh) >= 12:
+            if len(topic_fresh) >= 14:
                 break
 
         balanced_pool.extend(topic_fresh)
@@ -454,7 +465,6 @@ def main():
     for ev in curated_events:
         ev_id = make_id(ev.get("title", "") + ev.get("url", ""))
         norm_t = normalize_title(ev.get("title", ""))
-        # 網址、ID 或正規化標題任一重複即跳過
         if ev_id in existing_ids or ev.get("url") in existing_urls or (norm_t and norm_t in existing_norm_titles):
             continue
         if norm_t:

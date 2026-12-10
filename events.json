@@ -1,6 +1,34 @@
 {
-  "last_updated": "2026-12-09 19:34:45",
+  "last_updated": "2026-12-10 19:00:06",
   "events": [
+    {
+      "topic": "Ado",
+      "title": "Adoの歌ってみたツアー2027",
+      "status": "抽票中",
+      "dates": "2027/01/10～2027/01/11",
+      "venue": "東京都 有明アリーナ",
+      "ticket_tip": "⚠️ 需日本手機簡訊驗證 / 留意海外刷卡限制（Lawson Ticket 抽選進行中，至 12/15 23:59）",
+      "summary": "Ado舉辦全3箇所、全6公演的巡迴演唱會，東京有明アリーナ場次正進行LEncore等先行抽選。",
+      "url": "https://l-tike.com/order/?gLcode=93852&gPfKey=20261009000002311225,20261009000002311224&gEntryMthd=03&gScheduleNo=24&gCarrierCd=01&gPfName=%EF%BC%A1%EF%BD%84%EF%BD%8F&gBaseVenueCd=46566",
+      "source": "日本售票網索引 + X (羅森票務)",
+      "id": "5bfd50afca341126",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "title": "鋼の錬金術師×黄泉のツガイ展（大阪会場）",
+      "status": "展覽進行中",
+      "dates": "2026/12/16起",
+      "venue": "大阪府 阪急うめだ本店 12階レストラン等",
+      "ticket_tip": "✅ 可超商取票或海外購票 / 依官方指定方式購票",
+      "summary": "荒川弘老師雙作品《鋼之鍊金術師》與《黃泉使者》聯合特展移師大阪，現場將推出特製入場特典與合作餐飲。",
+      "url": "https://prtimes.jp/main/html/rd/p/000000454.000128734.html",
+      "source": "PR TIMES 新聞稿 + 全網活動情報",
+      "id": "d3fceb3bffa5dc3c",
+      "discovered_at": "2026-12-10",
+      "archived": false
+    },
     {
       "topic": "Ado",
       "title": "Ado的歌ってみたツアー2027",

@@ -1,6 +1,35 @@
 {
-  "last_updated": "2026-12-11 17:09:59",
+  "last_updated": "2026-12-11 18:56:38",
   "events": [
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "category": "exhibition",
+      "title": "TVアニメ「黄泉のツガイ」 POP UP SHOP バックショットver.",
+      "status": "展覽進行中",
+      "dates": "依官方公告為準",
+      "venue": "日本全國（詳細特設店舖請見官方網站）",
+      "summary": "以動畫《黃泉のツガイ》戰鬥時背後視角的全新繪製插圖推出快閃店限定周邊商品。",
+      "url": "https://bushiroad-creative.com/topics/104429/",
+      "source": "全網活動 / 樂園聯動 / 演出情報",
+      "id": "0dba40736417a101",
+      "discovered_at": "2026-12-11",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "category": "exhibition",
+      "title": "EVANGELION CROSSING EXPO -エヴァンゲリオン大博覧会-（涉谷會場）",
+      "status": "展覽進行中",
+      "dates": "展期詳見官網",
+      "venue": "東京都澀谷區 澀谷Hikarie 9樓",
+      "ticket_tip": "可於會場購票或透過官方指定售票平台預購，海外旅客建議行前至官網確認預售票資訊。",
+      "summary": "集結歷年來豐富的EVA文化與周邊大博覽會，於澀谷Hikarie盛大展出，粉絲必訪朝聖。",
+      "url": "https://www.museum.or.jp/news/108074",
+      "source": "日本美術館與展覽情報網",
+      "id": "8954196b6a93c8d7",
+      "discovered_at": "2026-12-11",
+      "archived": false
+    },
     {
       "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
       "category": "exhibition",

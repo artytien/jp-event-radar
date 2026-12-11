@@ -119,7 +119,6 @@ def fetch_serper_search(topic, settings):
     act_expr = " OR ".join(act_words)
     excludes = " ".join([f'-"{ex}"' for ex in topic.get("exclude", [])])
 
-    # 演唱會/音樂祭與商業展覽皆設為 3 個月內 (qdr:m3)，避免漏掉 10-11 月公布的年底與隔年春天場次
     search_window = "qdr:m3"
     query_tasks = []
 
@@ -146,14 +145,22 @@ def fetch_serper_search(topic, settings):
                 1
             ))
 
-        if settings.get("enable_ticket_search", True):
+        # 針對歌手/音樂類別：獨立一條「音樂祭・出演決定・時間表」專屬查詢，避免被專輯/單獨公演新聞擠掉
+        if cat == "music":
             query_tasks.append((
-                "全網活動 / 官網 / 演出情報",
-                f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 特別企画 OR 発表) {excludes}",
+                "官方網站 / 音樂祭出演情報",
+                f'({aliases_expr}) ("COUNTDOWN JAPAN" OR フェス OR タイムテーブル OR 出演決定 OR ステージ) {excludes}',
                 search_window,
                 1
             ))
-            # 擴大搜尋日本四大售票平台，保留多個售票網址供使用者選擇
+
+        if settings.get("enable_ticket_search", True):
+            query_tasks.append((
+                "全網活動 / 官網 / 演出情報",
+                f"({aliases_expr}) ({act_expr} OR 特別企画 OR 発表) {excludes}",
+                search_window,
+                1
+            ))
             query_tasks.append((
                 "日本售票網索引",
                 f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp OR site:t.livepocket.jp) {excludes}",
@@ -170,7 +177,7 @@ def fetch_serper_search(topic, settings):
             ))
 
     results = []
-    num_per_query = 6 if cat == "art" else 8
+    num_per_query = 6 if cat == "art" else 10
     for source_label, q, time_range, prio in query_tasks:
         try:
             resp = requests.post(
@@ -280,7 +287,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
    - **`official_url`**：優先填入官方特設網站、新聞報導或官方 SNS 消息頁面網址。
    - **`ticket_links`**：把該活動所有抓到的售票網站網址整理成陣列（例如 `[{{"label": "e+ (イープラス)", "url": "https://eplus.jp/..."}}, {{"label": "Lawson Ticket", "url": "https://l-tike.com/..."}}]`）。若原始資料中沒有獨立售票網址，請回傳空陣列 `[]`。
 4. **保留所有未結束的真實活動與展覽**：{art_extra_rule}
-   - 包含演唱會、音樂祭出演、主題樂園聯動設施（如 USJ 環球影城 2027 年春活動等）、動漫特展、快閃店與美術館特展。
+   - 包含演唱會、音樂祭出演（如 COUNTDOWN JAPAN 26/27 等）、主題樂園聯動設施（如 USJ 環球影城 2027 年春活動等）、動漫特展、快閃店與美術館特展。
 5. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次，請在地點欄位清楚標註都道府縣與場館名稱。
 6. **全程使用台灣繁體中文**輸出 JSON 陣列（若無符合條件的新活動，請回傳空陣列 `[]`）：
 [
@@ -490,7 +497,7 @@ def main():
 
         topic_items.sort(key=lambda x: x.get("priority", 2))
 
-        max_per_topic = 35 if cat == "art" else 22
+        max_per_topic = 35 if cat == "art" else 25
         topic_fresh = []
         for item in topic_items:
             u = item.get("url", "").strip()

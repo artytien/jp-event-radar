@@ -64,6 +64,7 @@
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-ticket { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
     .btn-warning { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
     .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--card-border); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
@@ -143,8 +144,10 @@
     }
     .ev-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #f8fafc; }
     .ev-info { font-size: 13px; color: #cbd5e1; line-height: 1.65; }
-    .ev-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .ev-actions a { text-decoration: none; flex: 1; }
+    .ev-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .ev-actions a { text-decoration: none; flex: 1; min-width: 140px; }
+    .ev-tickets-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .ev-tickets-row a { text-decoration: none; flex: 1; min-width: 120px; }
 
     /* 追蹤主題卡片 */
     .topic-item {
@@ -708,7 +711,7 @@
         const txt = await resp.text();
         throw new Error(`HTTP ${resp.status} ${txt}`);
       }
-      showBanner("globalBanner", "🚀 已成功觸發 GitHub Actions 掃描！約 1 分鐘後點擊「重新整理」即可查看新情報。", "success");
+      showBanner("globalBanner", "🚀 已成功觸發 GitHub Actions 掃描！約 1.5 分鐘後點擊「重新整理」即可查看新情報。", "success");
     } catch (err) {
       showBanner("globalBanner", `觸發掃描失敗：${err.message}`, "error");
     } finally {
@@ -745,7 +748,6 @@
     }
   }
 
-  /* 編輯追蹤清單項目 */
   function startEditTopic(idx) {
     const t = state.config.topics[idx];
     if (!t) return;
@@ -893,7 +895,6 @@
     }
   }
 
-  /* 情報看板雙層篩選 */
   function setStatusFilter(f, el) {
     state.statusFilter = f;
     document.querySelectorAll("#statusFilterBar .chip").forEach(c => c.classList.remove("active"));
@@ -910,14 +911,17 @@
 
   function inferEventCategory(ev) {
     if (ev.category && CATEGORY_LABELS[ev.category]) return ev.category;
-    // 相容舊資料：先比對所屬追蹤主題的設定分類
     const matchedTopic = (state.config?.topics || []).find(t => t.name === ev.topic);
     if (matchedTopic && matchedTopic.category) return matchedTopic.category;
 
     const text = `${ev.topic || ""} ${ev.title || ""} ${ev.source || ""}`;
-    if (/美術館|博物館|国宝|浮世絵|地獄|妖怪|古典|museum\.or\.jp/i.test(text)) return "art";
+    if (/美術館|博物館|国宝|浮世絵|地獄|妖怪|古典|museum\.or\.jp|卑弥呼|刀剣|日本刀|古墳/i.test(text)) return "art";
     if (/ツアー|ライブ|LIVE|フェス|公演|COUNTDOWN|RADIO CRAZY|音樂祭|演唱會|tuki\.|Ado/i.test(text)) return "music";
     return "exhibition";
+  }
+
+  function isTicketDomain(url) {
+    return /eplus\.jp|l-tike\.com|t\.pia\.jp|livepocket\.jp|asoview\.com|ticket/i.test(url || "");
   }
 
   function renderEvents() {
@@ -943,6 +947,24 @@
     container.innerHTML = filtered.map(ev => {
       const evCat = inferEventCategory(ev);
       const catBadge = CATEGORY_LABELS[evCat] || "🎨 展覽・快閃";
+      const mainUrl = ev.official_url || ev.url || "#";
+      const ticketLinks = Array.isArray(ev.ticket_links) ? ev.ticket_links.filter(t => t && t.url) : [];
+
+      // 若沒有拆出 ticket_links，但主網址本身就是售票網，仍自動相容顯示
+      const mainLabel = isTicketDomain(mainUrl) && ticketLinks.length === 0
+        ? "🎫 前往售票網頁 ➔"
+        : "🌐 活動官網 / 消息頁 ➔";
+
+      const ticketButtonsHtml = ticketLinks.length > 0
+        ? `<div class="ev-tickets-row">
+            ${ticketLinks.map(tl => `
+              <a href="${escapeHtml(tl.url)}" target="_blank" rel="noopener">
+                <button class="btn btn-ticket btn-sm" style="width:100%;">🎫 ${escapeHtml(tl.label || "前往購票")} ➔</button>
+              </a>
+            `).join("")}
+          </div>`
+        : "";
+
       return `
         <div class="event-card ${ev.archived ? 'archived' : ''}">
           <div class="ev-meta">
@@ -960,13 +982,14 @@
             📝 <strong>重點：</strong>${escapeHtml(ev.summary || '')}
           </div>
           <div class="ev-actions">
-            <a href="${escapeHtml(ev.url || '#')}" target="_blank" rel="noopener">
-              <button class="btn btn-primary btn-sm" style="width:100%;">前往官方網站 / 售票頁 ➔</button>
+            <a href="${escapeHtml(mainUrl)}" target="_blank" rel="noopener">
+              <button class="btn btn-primary btn-sm" style="width:100%;">${mainLabel}</button>
             </a>
             <button class="btn btn-secondary btn-sm" onclick="toggleArchiveEvent('${escapeHtml(ev.id || '')}')">
               ${ev.archived ? '取消封存' : '封存'}
             </button>
           </div>
+          ${ticketButtonsHtml}
         </div>
       `;
     }).join("");

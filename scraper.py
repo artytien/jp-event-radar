@@ -26,7 +26,6 @@ HEADERS = {
     "Accept-Language": "ja,zh-TW;q=0.9,en;q=0.8"
 }
 
-# 補充 イベント、USJ、ユニバーサル、開幕、登場，涵蓋主題樂園與設施聯動
 EXHIBITION_KEYWORDS = [
     "展", "博覧会", "ポップアップ", "POP UP", "開催", "コラボ",
     "ミュージアム", "特設", "イベント", "USJ", "ユニバーサル", "開幕", "登場"
@@ -120,30 +119,30 @@ def fetch_serper_search(topic, settings):
     act_expr = " OR ".join(act_words)
     excludes = " ".join([f'-"{ex}"' for ex in topic.get("exclude", [])])
 
-    search_window = "qdr:y" if is_exhibition_type else "qdr:m"
+    # 一般商業展覽改為 3 個月內 (qdr:m3)，避免撈回半年前已結束的舊巡迴售票頁
+    search_window = "qdr:m3" if cat == "exhibition" else "qdr:m"
     query_tasks = []
 
     if cat == "art":
-        # 放寬美術館與博物館搜尋範圍：不限死少數網域，涵蓋日本各地國立/公立/私立美術館官網與展訊平台
         for single_kw in expanded_aliases[:8]:
             query_tasks.append((
                 f"美術館・博物館展訊 ({single_kw})",
-                f'"{single_kw}" (美術館 OR 博物館 OR 特別展 OR 企画展) (開催 OR 会期 OR 展示) {excludes}',
-                "qdr:y",
+                f'"{single_kw}" (美術館 OR 博物館 OR 特別展 OR 企画展) (2026 OR 2027 OR 令和8 OR 令和9) {excludes}',
+                "qdr:m6",
                 1
             ))
             query_tasks.append((
                 f"藝文資料庫 ({single_kw})",
                 f'"{single_kw}" (site:museum.or.jp OR site:artscape.jp OR site:bijutsutecho.com OR site:walkerplus.com) {excludes}',
-                "qdr:y",
+                "qdr:m6",
                 1
             ))
     else:
-        if settings.get("enable_museum", True) and is_exhibition_type:
+        if settings.get("enable_museum", True) and cat == "exhibition":
             query_tasks.append((
-                "日本美術館與展覽情報網",
+                "官方與樂園特設網站",
                 f"({aliases_expr}) (site:museum.or.jp OR site:artscape.jp OR site:usj.co.jp) {excludes}",
-                "qdr:y",
+                "qdr:m6",
                 1
             ))
 
@@ -245,7 +244,7 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
 
 
 def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, existing_events):
-    """針對單一追蹤主題獨立呼叫 Gemini 3.5，確保排在後方的主題（如美術館特展）擁有獨立完整的 AI 分析額度"""
+    """針對單一追蹤主題獨立呼叫 Gemini 3.5，嚴格過濾已結束舊展並防止臆測日期"""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not raw_items:
         return [], None
@@ -261,30 +260,32 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
     art_extra_rule = ""
     if topic_cat == "art":
         art_extra_rule = f"""
-   - **【美術館・博物館特展專屬規則】**：本主題專注於日本全國美術館與博物館的國寶、佛像、浮世繪、地獄繪、妖怪與古典藝文特展。只要網頁是真實的美術館或博物館展覽介紹（包含正在展出中、2026年底至2027年即將舉辦的特展），只要展期**尚未完全結束（晚於 {TODAY_STR}）或未標明結束年份但屬於近期展覽**，**請務必全數收錄**！即使摘要沒寫票價，也請保留並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
+   - **【美術館・博物館特展專屬規則】**：只要網頁是日本美術館或博物館的特別展、企画展，且展期尚未結束（晚於 {TODAY_STR}），請務必收錄並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
         """
 
     prompt = f"""
 你是一位專業的日本活動與展覽情報分析師。請專門針對追蹤主題「{topic_name}」（預設分類：`{topic_cat}`），分析以下抓回來的原始情報清單（今天日期為 {TODAY_STR}）。
 
 任務要求：
-1. **嚴格比對既有歷史清單（防重複）**：
+1. **嚴格過濾已結束的舊活動（極重要）**：
+   - 今天是 **{TODAY_STR}**。凡是展期結束日或演出日期早於 {TODAY_STR} 的活動（例如 2025 年或 2026 年 11 月以前已結束的巡迴展場次），**一律直接丟棄**！
+   - **嚴禁臆測「近期開催」**：如果搜尋摘要中**完全沒有提到任何具體年份、月份或季節**（例如「2026年12月」、「2027年春」），極可能是已結束的過期售票殘留頁面，**請直接忽略不要輸出**！
+2. **嚴格比對既有歷史清單（防重複）**：
    以下是該主題「已經收錄過」的活動清單：
    {json.dumps(existing_summary, ensure_ascii=False)}
-   若本次抓到的資料與上述既有清單是**同一場活動或同一場展覽**（即使來源網址不同），**請直接忽略不要輸出**！只有在「全新活動」或「既有巡展新增不同城市會場」時才輸出。
-2. **保留所有未結束的真實活動與展覽**：{art_extra_rule}
-   - 包含主題樂園聯動設施（如 USJ 環球影城等）、動漫特展、快閃店與美術館特展。
-   - 僅剔除：展期已完全結束（早於 {TODAY_STR}）的過期舊展、純公仔模型廣告、寺廟日常法會、純網路商城商品頁與二手拍賣。
-3. **本批資料內部合併（去重）**：若同一場展覽或演出同時出現多個來源，請合併為單一筆紀錄。
-4. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次，請在地點欄位清楚標註都道府縣與場館名稱（若摘要未寫明地區，請依館名判斷所在都道府縣）。
-5. **全程使用台灣繁體中文**輸出 JSON 陣列（若無符合條件的新活動，請回傳空陣列 `[]`）：
+   若本次抓到的資料與上述既有清單是**同一場活動或同一場展覽**（即使來源網址不同），**請直接忽略不要輸出**！
+3. **保留所有未結束的真實活動與展覽**：{art_extra_rule}
+   - 包含主題樂園聯動設施（如 USJ 環球影城 2027 年春活動等）、動漫特展、快閃店與美術館特展。
+4. **本批資料內部合併（去重）**：若同一場展覽或演出同時出現多個來源，請合併為單一筆紀錄。
+5. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次，請在地點欄位清楚標註都道府縣與場館名稱。
+6. **全程使用台灣繁體中文**輸出 JSON 陣列（若無符合條件的新活動，請回傳空陣列 `[]`）：
 [
   {{
     "topic": "{topic_name}",
     "category": "{topic_cat}",
     "title": "活動完整繁體中文名稱（可保留日文副標）",
     "status": "展覽進行中 / 抽票中 / 即將開賣 / 出演決定 / 聯名企劃",
-    "dates": "活動展期或演出日期（例如 2026/12/16～2027/01/15）",
+    "dates": "明確的活動展期或演出日期（例如 2026/12/16～2027/01/15 或 2027年春預定）",
     "venue": "都道府縣與具體場館名稱",
     "ticket_tip": "購票方式與海外購票難度提示",
     "summary": "60字以內精簡重點（包含展品亮點、特別場次或抽選截止日）",
@@ -452,20 +453,17 @@ def main():
         search_kws = aliases[:8] if aliases else [t_name]
         topic_items = []
 
-        # 1. Serper 搜尋
         items_s, err_s = fetch_serper_search(topic, settings)
         if err_s:
             warnings.append(err_s)
         topic_items.extend(items_s)
 
-        # 2. 官方 X 動態
         if settings.get("enable_sns", True) and topic.get("x_accounts"):
             items_x, err_x = fetch_apify_x_accounts(topic["x_accounts"], t_name, cat)
             if err_x:
                 warnings.append(err_x)
             topic_items.extend(items_x)
 
-        # 3. PR TIMES 新聞稿
         if settings.get("enable_press", True) and (cat != "art" or len(topic_items) == 0):
             for kw in search_kws[:3]:
                 items, err = fetch_prtimes(kw, t_name, cat)

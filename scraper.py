@@ -89,7 +89,7 @@ def fetch_prtimes(keyword, topic_name, category):
 
 
 def fetch_serper_search(topic, settings):
-    """使用 Serper API 搜尋特設網站、售票網、音樂祭與日本美術館雙資料庫"""
+    """使用 Serper API 搜尋特設網站、售票網、音樂祭與日本美術館資料庫"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
@@ -116,12 +116,18 @@ def fetch_serper_search(topic, settings):
     search_window = "qdr:y" if is_exhibition_type else "qdr:m"
     query_tasks = []
 
-    # 針對美術館與博物館特展：將每個別名拆開單獨查詢，避免熱門詞（如地獄）獨佔前10名
     if cat == "art":
-        for single_kw in expanded_aliases[:8]:
+        # 美術館與博物館特展：拆開別名並分開查詢「美術館資料庫」與「國立/公立博物館官網」，避免混合 site: 語法與強制西元年導致漏抓
+        for single_kw in expanded_aliases[:7]:
             query_tasks.append((
-                f"日本美術館・博物館資料庫 ({single_kw})",
-                f'"{single_kw}" (特別展 OR 企画展) (美術館 OR 博物館 OR site:museum.or.jp OR site:artscape.jp OR site:tnm.jp OR site:kyohaku.go.jp OR site:narahaku.go.jp) (2026 OR 2027) {excludes}',
+                f"美術館資料庫 ({single_kw})",
+                f'"{single_kw}" (site:museum.or.jp OR site:artscape.jp OR site:bijutsutecho.com) {excludes}',
+                "qdr:y",
+                1
+            ))
+            query_tasks.append((
+                f"博物館・美術館特展 ({single_kw})",
+                f'"{single_kw}" (特別展 OR 企画展) (国立博物館 OR 美術館) {excludes}',
                 "qdr:y",
                 1
             ))
@@ -157,7 +163,7 @@ def fetch_serper_search(topic, settings):
             ))
 
     results = []
-    num_per_query = 5 if cat == "art" else 8
+    num_per_query = 4 if cat == "art" else 8
     for source_label, q, time_range, prio in query_tasks:
         try:
             resp = requests.post(
@@ -231,8 +237,8 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
     return results, None
 
 
-def summarize_with_gemini(raw_items, regions, existing_events):
-    """呼叫 Gemini 3.5 系列模型進行跨語言合併、歷史去重與繁體中文摘要"""
+def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, existing_events):
+    """針對單一追蹤主題獨立呼叫 Gemini 3.5，確保排在後方的主題（如美術館特展）擁有獨立完整的 AI 分析額度"""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not raw_items:
         return [], None
@@ -241,32 +247,33 @@ def summarize_with_gemini(raw_items, regions, existing_events):
     region_str = "、".join(regions) if regions else "全日本"
 
     existing_summary = [
-        {"topic": e.get("topic"), "title": e.get("title"), "dates": e.get("dates"), "venue": e.get("venue")}
-        for e in existing_events[:60]
-    ]
+        {"title": e.get("title"), "dates": e.get("dates"), "venue": e.get("venue")}
+        for e in existing_events if e.get("topic") == topic_name
+    ][:40]
+
+    art_extra_rule = ""
+    if topic_cat == "art":
+        art_extra_rule = f"""
+   - **【美術館・博物館特展專屬規則】**：本主題專注於日本美術館與博物館的國寶、佛像、浮世繪、地獄繪、妖怪與古典藝文特展。只要網頁是真實的展覽介紹頁（例如來自 `museum.or.jp`、`artscape.jp`、`bijutsutecho.com` 或各大博物館官網），且展期**尚未結束（晚於 {TODAY_STR}）或未寫年份但屬於近期/即將舉辦的特展**，**請務必全數收錄**！即使摘要沒寫票價，也請保留並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
+        """
 
     prompt = f"""
-你是一位專業的日本活動與展覽情報分析師。請分析以下抓回來的原始情報清單（今天日期為 {TODAY_STR}）。
+你是一位專業的日本活動與展覽情報分析師。請專門針對追蹤主題「{topic_name}」（預設分類：`{topic_cat}`），分析以下抓回來的原始情報清單（今天日期為 {TODAY_STR}）。
 
 任務要求：
 1. **嚴格比對既有歷史清單（防重複）**：
-   以下是資料庫中「已經收錄過」的活動清單：
+   以下是該主題「已經收錄過」的活動清單：
    {json.dumps(existing_summary, ensure_ascii=False)}
-   若本次抓到的資料與上述既有清單是**同一場活動或同一場巡演/展覽**（即使來源網址不同），**請直接忽略不要輸出**！只有在「全新活動」或「既有巡展新增了不同城市會場」時才輸出。
-2. **積極收錄美術館與博物館特展（極重要）**：
-   - 凡是日本美術館、博物館舉辦的特別展、企画展（包含國寶、佛像、浮世繪、地獄繪、妖怪、古典美術），只要展期**尚未結束（晚於 {TODAY_STR}）或日期標示為 2026/2027 年**，**請務必全數收錄**（不要因為未寫票價或非偏好地區就刪除）！在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
-   - **僅剔除**：展期已完全結束（早於 {TODAY_STR}）的舊展、純公仔模型廣告、寺廟日常法會與二手拍賣。
+   若本次抓到的資料與上述既有清單是**同一場活動或同一場展覽**（即使來源網址不同），**請直接忽略不要輸出**！只有在「全新活動」或「既有巡展新增不同城市會場」時才輸出。
+2. **保留所有未結束的真實活動與展覽**：{art_extra_rule}
+   - 僅剔除：展期已完全結束（早於 {TODAY_STR}）的過期舊展、純公仔模型廣告、寺廟日常法會、純網路商城商品頁與二手拍賣。
 3. **本批資料內部合併（去重）**：若同一場展覽或演出同時出現多個來源，請合併為單一筆紀錄。
-4. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次，請在地點欄位清楚標註都道府縣與場館名稱。
-5. **自動判斷情報分類 (`category`)**：
-   - `art`：美術館、博物館、國寶、佛像、浮世繪、古典藝文特展（若原始資料 `topic_category` 為 `art` 則優先歸為 `art`）。
-   - `music`：演唱會、巡演、音樂祭（フェス）、歌手共演或音樂節目。
-   - `exhibition`：動漫特展、快閃店（POP UP）、百貨聯名企劃。
-6. **全程使用台灣繁體中文**輸出 JSON 陣列（若無符合條件的新活動，請回傳空陣列 `[]`）：
+4. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次，請在地點欄位清楚標註都道府縣與場館名稱（若摘要未寫明地區，請依館名判斷所在都道府縣）。
+5. **全程使用台灣繁體中文**輸出 JSON 陣列（若無符合條件的新活動，請回傳空陣列 `[]`）：
 [
   {{
-    "topic": "所屬追蹤主題名稱",
-    "category": "exhibition 或 music 或 art",
+    "topic": "{topic_name}",
+    "category": "{topic_cat}",
     "title": "活動完整繁體中文名稱（可保留日文副標）",
     "status": "展覽進行中 / 抽票中 / 即將開賣 / 出演決定 / 聯名企劃",
     "dates": "活動展期或演出日期（例如 2026/12/16～2027/01/15）",
@@ -274,7 +281,7 @@ def summarize_with_gemini(raw_items, regions, existing_events):
     "ticket_tip": "購票方式與海外購票難度提示",
     "summary": "60字以內精簡重點（包含展品亮點、特別場次或抽選截止日）",
     "url": "最主要的官方特設網站或售票網址",
-    "source": "情報來源（如：日本美術館情報網 + PR TIMES）"
+    "source": "情報來源（如：美術館資料庫 + 官方網站）"
   }}
 ]
 
@@ -295,14 +302,14 @@ def summarize_with_gemini(raw_items, regions, existing_events):
                     )
                 )
                 parsed = json.loads(response.text)
-                print(f"Gemini ({model_name}) 解析成功，共萃取出 {len(parsed)} 筆不重複新活動。")
+                print(f"[{topic_name}] Gemini ({model_name}) 解析成功，萃取出 {len(parsed)} 筆新活動。")
                 return (parsed if isinstance(parsed, list) else []), None
             except Exception as e:
-                wait_sec = 10 * (attempt + 1)
-                print(f"Gemini ({model_name}) 第 {attempt + 1} 次嘗試失敗: {e}，等待 {wait_sec} 秒後重試...")
+                wait_sec = 8 * (attempt + 1)
+                print(f"[{topic_name}] Gemini ({model_name}) 第 {attempt + 1} 次嘗試失敗: {e}，等待 {wait_sec} 秒後重試...")
                 time.sleep(wait_sec)
 
-    return [], "Gemini 3.5 伺服器目前全線高負載 (503)，本次暫未產生 AI 摘要，下次排程將自動重新分析這批資料。"
+    return [], f"[{topic_name}] Gemini 3.5 伺服器高負載，本次暫未產生 AI 摘要。"
 
 
 def send_email_report(recipient, events, warnings):
@@ -423,9 +430,9 @@ def main():
 
     settings = config.get("settings", {})
     regions = settings.get("regions", [])
-    balanced_pool = []
     seen_urls = set()
     warnings = []
+    all_curated_events = []
 
     for topic in config.get("topics", []):
         if not topic.get("enabled", True):
@@ -437,31 +444,31 @@ def main():
         search_kws = aliases[:8] if aliases else [t_name]
         topic_items = []
 
-        # 1. 先執行 Serper 搜尋（美術館類別將逐一拆分別名搜尋日本四大國立博物館與美術館資料庫）
+        # 1. Serper 搜尋
         items_s, err_s = fetch_serper_search(topic, settings)
         if err_s:
             warnings.append(err_s)
         topic_items.extend(items_s)
 
-        # 2. 執行官方 X 動態
+        # 2. 官方 X 動態
         if settings.get("enable_sns", True) and topic.get("x_accounts"):
             items_x, err_x = fetch_apify_x_accounts(topic["x_accounts"], t_name, cat)
             if err_x:
                 warnings.append(err_x)
             topic_items.extend(items_x)
 
-        # 3. 最後執行 PR TIMES 新聞稿（美術館類別僅在結果不足時補充，避免商業新聞稿擠壓）
-        if settings.get("enable_press", True) and cat != "art":
+        # 3. PR TIMES 新聞稿（美術館類別僅在完全無資料時補充）
+        if settings.get("enable_press", True) and (cat != "art" or len(topic_items) == 0):
             for kw in search_kws[:3]:
                 items, err = fetch_prtimes(kw, t_name, cat)
                 if err:
                     warnings.append(err)
                 topic_items.extend(items)
-                time.sleep(0.6)
+                time.sleep(0.5)
 
         topic_items.sort(key=lambda x: x.get("priority", 2))
 
-        max_per_topic = 20 if cat == "art" else 14
+        max_per_topic = 25 if cat == "art" else 16
         topic_fresh = []
         for item in topic_items:
             u = item.get("url", "").strip()
@@ -472,16 +479,16 @@ def main():
             if len(topic_fresh) >= max_per_topic:
                 break
 
-        balanced_pool.extend(topic_fresh)
-
-    print(f"各主題高優先級排序後，共取得 {len(balanced_pool)} 筆不重複網址待 AI 分析。")
-
-    curated_events, ai_warn = summarize_with_gemini(balanced_pool, regions, existing_events)
-    if ai_warn:
-        warnings.append(ai_warn)
+        print(f"[{t_name}] 取得 {len(topic_fresh)} 筆新網址準備分析。")
+        if topic_fresh:
+            curated, ai_warn = summarize_topic_with_gemini(t_name, cat, topic_fresh, regions, existing_events)
+            if ai_warn:
+                warnings.append(ai_warn)
+            all_curated_events.extend(curated)
+            time.sleep(2)
 
     new_events = []
-    for ev in curated_events:
+    for ev in all_curated_events:
         ev_id = make_id(ev.get("title", "") + ev.get("url", ""))
         norm_t = normalize_title(ev.get("title", ""))
         if ev_id in existing_ids or ev.get("url") in existing_urls or (norm_t and norm_t in existing_norm_titles):

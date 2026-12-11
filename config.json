@@ -28,6 +28,24 @@
   },
   "topics": [
     {
+      "id": "topic-1796989601104",
+      "name": "日本歷史古文物・刀劍特展",
+      "category": "art",
+      "aliases": [
+        "卑弥呼",
+        "三角縁神獣鏡",
+        "邪馬台国",
+        "古墳",
+        "日本刀",
+        "刀剣",
+        "重要文化財",
+        "国宝"
+      ],
+      "x_accounts": [],
+      "exclude": [],
+      "enabled": true
+    },
+    {
       "id": "topic-1796901279006",
       "name": "tuki.",
       "category": "music",

@@ -26,8 +26,15 @@ HEADERS = {
     "Accept-Language": "ja,zh-TW;q=0.9,en;q=0.8"
 }
 
-EXHIBITION_KEYWORDS = ["展", "博覧会", "ポップアップ", "POP UP", "開催", "コラボ", "ミュージアム", "特設", "入場", "整理券", "先行"]
-ARTIST_KEYWORDS = ["ツアー", "ライブ", "LIVE", "フェス", "出演", "COUNTDOWN", "コラボ", "チケット", "先行抽選", "公演", "共演", "ゲスト"]
+# 補充 イベント、USJ、ユニバーサル、開幕、登場，涵蓋主題樂園與設施聯動
+EXHIBITION_KEYWORDS = [
+    "展", "博覧会", "ポップアップ", "POP UP", "開催", "コラボ",
+    "ミュージアム", "特設", "イベント", "USJ", "ユニバーサル", "開幕", "登場"
+]
+ARTIST_KEYWORDS = [
+    "ツアー", "ライブ", "LIVE", "フェス", "出演", "COUNTDOWN",
+    "コラボ", "チケット", "先行抽選", "公演", "共演", "ゲスト"
+]
 
 
 def load_json(path, default):
@@ -89,7 +96,7 @@ def fetch_prtimes(keyword, topic_name, category):
 
 
 def fetch_serper_search(topic, settings):
-    """使用 Serper API 搜尋特設網站、售票網、音樂祭與日本美術館資料庫"""
+    """使用 Serper API 搜尋特設網站、主題樂園聯動、售票網、音樂祭與日本美術館資料庫"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
@@ -109,7 +116,7 @@ def fetch_serper_search(topic, settings):
     aliases_expr = " OR ".join([f'"{a}"' for a in expanded_aliases[:8]])
     cat = topic.get("category", "exhibition")
     is_exhibition_type = cat in ("exhibition", "art")
-    act_words = EXHIBITION_KEYWORDS[:7] if is_exhibition_type else ARTIST_KEYWORDS[:8]
+    act_words = EXHIBITION_KEYWORDS[:10] if is_exhibition_type else ARTIST_KEYWORDS[:10]
     act_expr = " OR ".join(act_words)
     excludes = " ".join([f'-"{ex}"' for ex in topic.get("exclude", [])])
 
@@ -117,32 +124,32 @@ def fetch_serper_search(topic, settings):
     query_tasks = []
 
     if cat == "art":
-        # 美術館與博物館特展：拆開別名並分開查詢「美術館資料庫」與「國立/公立博物館官網」，避免混合 site: 語法與強制西元年導致漏抓
-        for single_kw in expanded_aliases[:7]:
+        # 放寬美術館與博物館搜尋範圍：不限死少數網域，涵蓋日本各地國立/公立/私立美術館官網與展訊平台
+        for single_kw in expanded_aliases[:8]:
             query_tasks.append((
-                f"美術館資料庫 ({single_kw})",
-                f'"{single_kw}" (site:museum.or.jp OR site:artscape.jp OR site:bijutsutecho.com) {excludes}',
+                f"美術館・博物館展訊 ({single_kw})",
+                f'"{single_kw}" (美術館 OR 博物館 OR 特別展 OR 企画展) (開催 OR 会期 OR 展示) {excludes}',
                 "qdr:y",
                 1
             ))
             query_tasks.append((
-                f"博物館・美術館特展 ({single_kw})",
-                f'"{single_kw}" (特別展 OR 企画展) (国立博物館 OR 美術館) {excludes}',
+                f"藝文資料庫 ({single_kw})",
+                f'"{single_kw}" (site:museum.or.jp OR site:artscape.jp OR site:bijutsutecho.com OR site:walkerplus.com) {excludes}',
                 "qdr:y",
                 1
             ))
     else:
         if settings.get("enable_museum", True) and is_exhibition_type:
             query_tasks.append((
-                "日本美術館情報網",
-                f"({aliases_expr}) (site:museum.or.jp OR site:artscape.jp) {excludes}",
+                "日本美術館與展覽情報網",
+                f"({aliases_expr}) (site:museum.or.jp OR site:artscape.jp OR site:usj.co.jp) {excludes}",
                 "qdr:y",
                 1
             ))
 
         if settings.get("enable_ticket_search", True):
             query_tasks.append((
-                "全網活動 / 展覽 / 演出情報",
+                "全網活動 / 樂園聯動 / 演出情報",
                 f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 特別企画 OR 発表) {excludes}",
                 search_window,
                 2
@@ -163,7 +170,7 @@ def fetch_serper_search(topic, settings):
             ))
 
     results = []
-    num_per_query = 4 if cat == "art" else 8
+    num_per_query = 6 if cat == "art" else 8
     for source_label, q, time_range, prio in query_tasks:
         try:
             resp = requests.post(
@@ -254,7 +261,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
     art_extra_rule = ""
     if topic_cat == "art":
         art_extra_rule = f"""
-   - **【美術館・博物館特展專屬規則】**：本主題專注於日本美術館與博物館的國寶、佛像、浮世繪、地獄繪、妖怪與古典藝文特展。只要網頁是真實的展覽介紹頁（例如來自 `museum.or.jp`、`artscape.jp`、`bijutsutecho.com` 或各大博物館官網），且展期**尚未結束（晚於 {TODAY_STR}）或未寫年份但屬於近期/即將舉辦的特展**，**請務必全數收錄**！即使摘要沒寫票價，也請保留並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
+   - **【美術館・博物館特展專屬規則】**：本主題專注於日本全國美術館與博物館的國寶、佛像、浮世繪、地獄繪、妖怪與古典藝文特展。只要網頁是真實的美術館或博物館展覽介紹（包含正在展出中、2026年底至2027年即將舉辦的特展），只要展期**尚未完全結束（晚於 {TODAY_STR}）或未標明結束年份但屬於近期展覽**，**請務必全數收錄**！即使摘要沒寫票價，也請保留並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
         """
 
     prompt = f"""
@@ -266,6 +273,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
    {json.dumps(existing_summary, ensure_ascii=False)}
    若本次抓到的資料與上述既有清單是**同一場活動或同一場展覽**（即使來源網址不同），**請直接忽略不要輸出**！只有在「全新活動」或「既有巡展新增不同城市會場」時才輸出。
 2. **保留所有未結束的真實活動與展覽**：{art_extra_rule}
+   - 包含主題樂園聯動設施（如 USJ 環球影城等）、動漫特展、快閃店與美術館特展。
    - 僅剔除：展期已完全結束（早於 {TODAY_STR}）的過期舊展、純公仔模型廣告、寺廟日常法會、純網路商城商品頁與二手拍賣。
 3. **本批資料內部合併（去重）**：若同一場展覽或演出同時出現多個來源，請合併為單一筆紀錄。
 4. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次，請在地點欄位清楚標註都道府縣與場館名稱（若摘要未寫明地區，請依館名判斷所在都道府縣）。
@@ -457,7 +465,7 @@ def main():
                 warnings.append(err_x)
             topic_items.extend(items_x)
 
-        # 3. PR TIMES 新聞稿（美術館類別僅在完全無資料時補充）
+        # 3. PR TIMES 新聞稿
         if settings.get("enable_press", True) and (cat != "art" or len(topic_items) == 0):
             for kw in search_kws[:3]:
                 items, err = fetch_prtimes(kw, t_name, cat)
@@ -468,7 +476,7 @@ def main():
 
         topic_items.sort(key=lambda x: x.get("priority", 2))
 
-        max_per_topic = 25 if cat == "art" else 16
+        max_per_topic = 35 if cat == "art" else 20
         topic_fresh = []
         for item in topic_items:
             u = item.get("url", "").strip()

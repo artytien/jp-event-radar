@@ -95,7 +95,7 @@ def fetch_prtimes(keyword, topic_name, category):
 
 
 def fetch_serper_search(topic, settings):
-    """使用 Serper API 搜尋特設網站、主題樂園聯動、售票網、音樂祭與日本美術館資料庫"""
+    """使用 Serper API 搜尋特設網站、主題樂園聯動、多平台售票網、音樂祭與日本美術館資料庫"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
@@ -119,8 +119,8 @@ def fetch_serper_search(topic, settings):
     act_expr = " OR ".join(act_words)
     excludes = " ".join([f'-"{ex}"' for ex in topic.get("exclude", [])])
 
-    # 一般商業展覽改為 3 個月內 (qdr:m3)，避免撈回半年前已結束的舊巡迴售票頁
-    search_window = "qdr:m3" if cat == "exhibition" else "qdr:m"
+    # 演唱會/音樂祭與商業展覽皆設為 3 個月內 (qdr:m3)，避免漏掉 10-11 月公布的年底與隔年春天場次
+    search_window = "qdr:m3"
     query_tasks = []
 
     if cat == "art":
@@ -148,16 +148,17 @@ def fetch_serper_search(topic, settings):
 
         if settings.get("enable_ticket_search", True):
             query_tasks.append((
-                "全網活動 / 樂園聯動 / 演出情報",
+                "全網活動 / 官網 / 演出情報",
                 f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 特別企画 OR 発表) {excludes}",
                 search_window,
-                2
+                1
             ))
+            # 擴大搜尋日本四大售票平台，保留多個售票網址供使用者選擇
             query_tasks.append((
                 "日本售票網索引",
-                f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp/pia/event OR site:t.livepocket.jp) {excludes}",
+                f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp OR site:t.livepocket.jp) {excludes}",
                 search_window,
-                2
+                1
             ))
 
         if settings.get("enable_press", True):
@@ -244,7 +245,7 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
 
 
 def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, existing_events):
-    """針對單一追蹤主題獨立呼叫 Gemini 3.5，嚴格過濾已結束舊展並防止臆測日期"""
+    """針對單一追蹤主題獨立呼叫 Gemini 3.5，並將「官網/SNS情報頁」與「多平台購票連結」分離"""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not raw_items:
         return [], None
@@ -268,15 +269,18 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
 
 任務要求：
 1. **嚴格過濾已結束的舊活動（極重要）**：
-   - 今天是 **{TODAY_STR}**。凡是展期結束日或演出日期早於 {TODAY_STR} 的活動（例如 2025 年或 2026 年 11 月以前已結束的巡迴展場次），**一律直接丟棄**！
+   - 今天是 **{TODAY_STR}**。凡是展期結束日或演出日期早於 {TODAY_STR} 的活動，**一律直接丟棄**！
    - **嚴禁臆測「近期開催」**：如果搜尋摘要中**完全沒有提到任何具體年份、月份或季節**（例如「2026年12月」、「2027年春」），極可能是已結束的過期售票殘留頁面，**請直接忽略不要輸出**！
 2. **嚴格比對既有歷史清單（防重複）**：
    以下是該主題「已經收錄過」的活動清單：
    {json.dumps(existing_summary, ensure_ascii=False)}
    若本次抓到的資料與上述既有清單是**同一場活動或同一場展覽**（即使來源網址不同），**請直接忽略不要輸出**！
-3. **保留所有未結束的真實活動與展覽**：{art_extra_rule}
-   - 包含主題樂園聯動設施（如 USJ 環球影城 2027 年春活動等）、動漫特展、快閃店與美術館特展。
-4. **本批資料內部合併（去重）**：若同一場展覽或演出同時出現多個來源，請合併為單一筆紀錄。
+3. **本批資料內部合併並分離「官網/情報頁」與「多平台購票網址」**：
+   - 若同一場活動同時出現官方特設網站、Natalie 新聞、X 貼文，以及多個售票網（如 `eplus.jp`、`l-tike.com`、`t.pia.jp`、`livepocket.jp`、`asoview.com`），請合併為單一筆紀錄。
+   - **`official_url`**：優先填入官方特設網站、新聞報導或官方 SNS 消息頁面網址。
+   - **`ticket_links`**：把該活動所有抓到的售票網站網址整理成陣列（例如 `[{{"label": "e+ (イープラス)", "url": "https://eplus.jp/..."}}, {{"label": "Lawson Ticket", "url": "https://l-tike.com/..."}}]`）。若原始資料中沒有獨立售票網址，請回傳空陣列 `[]`。
+4. **保留所有未結束的真實活動與展覽**：{art_extra_rule}
+   - 包含演唱會、音樂祭出演、主題樂園聯動設施（如 USJ 環球影城 2027 年春活動等）、動漫特展、快閃店與美術館特展。
 5. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次，請在地點欄位清楚標註都道府縣與場館名稱。
 6. **全程使用台灣繁體中文**輸出 JSON 陣列（若無符合條件的新活動，請回傳空陣列 `[]`）：
 [
@@ -285,12 +289,16 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
     "category": "{topic_cat}",
     "title": "活動完整繁體中文名稱（可保留日文副標）",
     "status": "展覽進行中 / 抽票中 / 即將開賣 / 出演決定 / 聯名企劃",
-    "dates": "明確的活動展期或演出日期（例如 2026/12/16～2027/01/15 或 2027年春預定）",
+    "dates": "明確的活動展期或演出日期（例如 2026/12/29 或 2027年春預定）",
     "venue": "都道府縣與具體場館名稱",
     "ticket_tip": "購票方式與海外購票難度提示",
     "summary": "60字以內精簡重點（包含展品亮點、特別場次或抽選截止日）",
-    "url": "最主要的官方特設網站或售票網址",
-    "source": "情報來源（如：美術館資料庫 + 官方網站）"
+    "official_url": "官方特設網站、新聞或 SNS 消息頁面網址",
+    "ticket_links": [
+      {{"label": "售票平台名稱（如 e+ / Lawson / Pia）", "url": "對應購票網址"}}
+    ],
+    "url": "主要代表網址（與 official_url 相同，若無則填第一個購票網址）",
+    "source": "情報來源（如：官方網站 + e+ + Lawson Ticket）"
   }}
 ]
 
@@ -344,6 +352,13 @@ def send_email_report(recipient, events, warnings):
 
     cards_html = ""
     for ev in events:
+        off_url = ev.get("official_url") or ev.get("url") or "#"
+        t_links = ev.get("ticket_links") or []
+        ticket_btns = "".join([
+            f'<a href="{tl.get("url", "#")}" style="display:inline-block;background:#059669;color:#ffffff;text-decoration:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold;margin-right:6px;margin-top:6px;">🎫 {tl.get("label", "前往購票")} ➔</a>'
+            for tl in t_links if tl.get("url")
+        ])
+
         cards_html += f"""
         <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:16px;margin-bottom:14px;">
             <div style="font-size:12px;color:#38bdf8;font-weight:bold;margin-bottom:4px;">
@@ -359,9 +374,10 @@ def send_email_report(recipient, events, warnings):
                 📝 <strong>重點：</strong>{ev.get('summary', '')}
             </div>
             <div style="margin-top:12px;">
-                <a href="{ev.get('url', '#')}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;padding:7px 14px;border-radius:6px;font-size:13px;font-weight:bold;">
-                    前往官方網站 / 售票頁面 ➔
+                <a href="{off_url}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;padding:7px 14px;border-radius:6px;font-size:13px;font-weight:bold;margin-right:6px;margin-top:6px;">
+                    🌐 活動官網 / 消息來源 ➔
                 </a>
+                {ticket_btns}
             </div>
         </div>
         """
@@ -474,7 +490,7 @@ def main():
 
         topic_items.sort(key=lambda x: x.get("priority", 2))
 
-        max_per_topic = 35 if cat == "art" else 20
+        max_per_topic = 35 if cat == "art" else 22
         topic_fresh = []
         for item in topic_items:
             u = item.get("url", "").strip()
@@ -495,9 +511,11 @@ def main():
 
     new_events = []
     for ev in all_curated_events:
-        ev_id = make_id(ev.get("title", "") + ev.get("url", ""))
+        main_url = ev.get("official_url") or ev.get("url") or ""
+        ev["url"] = main_url
+        ev_id = make_id(ev.get("title", "") + main_url)
         norm_t = normalize_title(ev.get("title", ""))
-        if ev_id in existing_ids or ev.get("url") in existing_urls or (norm_t and norm_t in existing_norm_titles):
+        if ev_id in existing_ids or main_url in existing_urls or (norm_t and norm_t in existing_norm_titles):
             continue
         if norm_t:
             existing_norm_titles.add(norm_t)

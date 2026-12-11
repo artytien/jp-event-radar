@@ -64,6 +64,7 @@
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
     .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--card-border); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
@@ -79,10 +80,15 @@
       padding: 16px;
       margin-bottom: 14px;
     }
+    .card.editing-mode {
+      border-color: var(--warning);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
     .card-header {
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       font-size: 16px; font-weight: 700; margin-bottom: 8px;
     }
+    .card-header-left { display: flex; align-items: center; gap: 8px; }
     .pill-bar { width: 4px; height: 18px; border-radius: 4px; background: var(--accent); }
     .desc { font-size: 13px; color: var(--muted); margin: 0 0 14px 0; }
 
@@ -104,16 +110,18 @@
     .input-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
     .input-row input { margin-bottom: 0; flex: 1; }
     .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn-row .btn { flex: 1; min-width: 130px; }
+    .btn-row .btn { flex: 1; min-width: 120px; }
 
     /* 篩選列與統計 */
-    .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .filter-bar { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+    .filter-bar::-webkit-scrollbar { display: none; }
     .chip {
       padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
       background: var(--card); border: 1px solid var(--card-border); color: var(--muted);
       white-space: nowrap; cursor: pointer;
     }
     .chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
+    .chip.cat-active { background: rgba(99, 102, 241, 0.22); border-color: #818cf8; color: #c7d2fe; }
 
     /* 活動情報卡片 */
     .event-card {
@@ -129,6 +137,10 @@
       background: rgba(99, 102, 241, 0.2); color: #c7d2fe;
       padding: 2px 8px; border-radius: 6px; font-size: 11px; white-space: nowrap;
     }
+    .ev-cat-tag {
+      background: rgba(16, 185, 129, 0.15); color: #6ee7b7;
+      padding: 2px 7px; border-radius: 6px; font-size: 11px; white-space: nowrap;
+    }
     .ev-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #f8fafc; }
     .ev-info { font-size: 13px; color: #cbd5e1; line-height: 1.65; }
     .ev-actions { display: flex; gap: 8px; margin-top: 12px; }
@@ -139,8 +151,9 @@
       background: var(--input-bg); border: 1px solid var(--card-border);
       border-radius: 12px; padding: 12px; margin-bottom: 10px;
     }
-    .topic-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .topic-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .topic-name { font-weight: 700; font-size: 15px; }
+    .topic-cat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .tag {
       display: inline-block; background: #1e293b; color: #cbd5e1;
       font-size: 11px; padding: 2px 8px; border-radius: 6px; margin: 2px 4px 2px 0;
@@ -150,9 +163,11 @@
     .region-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .region-opt {
       background: var(--input-bg); border: 1px solid var(--card-border);
-      border-radius: 8px; padding: 8px; font-size: 13px; text-align: center; cursor: pointer;
+      border-radius: 8px; padding: 9px 6px; font-size: 13px; text-align: center; cursor: pointer;
     }
+    .region-opt small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
     .region-opt.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); color: var(--accent); font-weight: 600; }
+    .region-opt.selected small { color: #bae6fd; }
 
     pre {
       background: var(--input-bg); border: 1px solid var(--card-border);
@@ -202,10 +217,19 @@
       <button class="btn btn-secondary btn-sm" onclick="syncFromGitHub(true)">🔄 重新整理</button>
     </div>
 
-    <div class="filter-bar" id="topicFilterBar">
-      <div class="chip active" onclick="setFilter('ALL', this)">全部情報</div>
-      <div class="chip" onclick="setFilter('ACTIVE', this)">未封存</div>
-      <div class="chip" onclick="setFilter('ARCHIVED', this)">已封存</div>
+    <!-- 第一排：狀態篩選 -->
+    <div class="filter-bar" id="statusFilterBar">
+      <div class="chip active" onclick="setStatusFilter('ALL', this)">全部狀態</div>
+      <div class="chip" onclick="setStatusFilter('ACTIVE', this)">未封存</div>
+      <div class="chip" onclick="setStatusFilter('ARCHIVED', this)">已封存</div>
+    </div>
+
+    <!-- 第二排：情報類別篩選 -->
+    <div class="filter-bar" id="catFilterBar">
+      <div class="chip cat-active" onclick="setCatFilter('ALL', this)">全部類別</div>
+      <div class="chip" onclick="setCatFilter('exhibition', this)">🎨 展覽・快閃</div>
+      <div class="chip" onclick="setCatFilter('music', this)">🎤 演唱會・音樂祭</div>
+      <div class="chip" onclick="setCatFilter('art', this)">🏛️ 美術館・特展</div>
     </div>
 
     <div id="eventsContainer"></div>
@@ -213,9 +237,16 @@
 
   <!-- 分頁 2：追蹤清單 -->
   <section id="tab-topics" class="tab-panel">
-    <div class="card">
-      <div class="card-header"><span class="pill-bar"></span>新增追蹤主題</div>
-      <label>主題名稱（例：哥吉拉、tuki.、新世紀福音戰士）</label>
+    <div class="card" id="topicFormCard">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="pill-bar"></span>
+          <span id="topicFormTitle">新增追蹤主題</span>
+        </div>
+        <button id="cancelEditBtn" class="btn btn-secondary btn-sm" style="display:none;" onclick="cancelEditTopic()">取消編輯</button>
+      </div>
+
+      <label>主題名稱（例：哥吉拉、tuki.、日本藝文特展）</label>
       <input type="text" id="newTopicName" placeholder="輸入作品、展覽或歌手名稱" />
 
       <label>情報分類</label>
@@ -237,11 +268,20 @@
       <label>排除關鍵字（選填，過濾模型公仔或舊作雜訊）</label>
       <input type="text" id="newTopicExclude" placeholder="例：フィギュア, 一番くじ" />
 
-      <button class="btn btn-primary" style="width:100%;" onclick="addTopic()">＋ 新增主題並同步至雲端</button>
+      <button id="submitTopicBtn" class="btn btn-primary" style="width:100%;" onclick="submitTopicForm()">＋ 新增主題並同步至雲端</button>
     </div>
 
     <div class="card">
-      <div class="card-header"><span class="pill-bar"></span>偏好的日本活動地區（加權提示）</div>
+      <div class="card-header">
+        <div class="card-header-left"><span class="pill-bar"></span>目前已追蹤主題清單</div>
+      </div>
+      <div id="topicsListContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left"><span class="pill-bar"></span>偏好的日本廣域地區（加權提示）</div>
+      </div>
       <div class="region-grid" id="regionGrid"></div>
 
       <label>電子報接收信箱（Resend 免費版請填註冊信箱）</label>
@@ -249,17 +289,14 @@
 
       <button class="btn btn-success" style="width:100%;" onclick="saveConfigToGitHub()">💾 儲存地區與信箱設定</button>
     </div>
-
-    <div class="card">
-      <div class="card-header"><span class="pill-bar"></span>目前已追蹤主題清單</div>
-      <div id="topicsListContainer"></div>
-    </div>
   </section>
 
   <!-- 分頁 3：系統設定 -->
   <section id="tab-settings" class="tab-panel">
     <div class="card">
-      <div class="card-header"><span class="pill-bar"></span>倉庫雲端同步設定</div>
+      <div class="card-header">
+        <div class="card-header-left"><span class="pill-bar"></span>倉庫雲端同步設定</div>
+      </div>
       <p class="desc">綁定後可直接在手機上修改追蹤清單並寫入儲存庫內的設定檔。你的授權金鑰只會保存在本機瀏覽器中，不會外傳。</p>
 
       <div id="syncBanner" class="banner"></div>
@@ -286,7 +323,9 @@
     </div>
 
     <div class="card">
-      <div class="card-header"><span class="pill-bar"></span>✨ 智慧多語言譯名助手（選填）</div>
+      <div class="card-header">
+        <div class="card-header-left"><span class="pill-bar"></span>✨ 智慧多語言譯名助手（選填）</div>
+      </div>
       <p class="desc">填入你的免費人工智慧金鑰後，新增冷門動漫或獨立歌手時可即時產生官方日文片假名與英文縮寫。若未填寫，系統仍會自動啟用內建的常用日本作品譯名庫。</p>
       <label>人工智慧服務金鑰（僅存於本機）</label>
       <input type="password" id="geminiKeyInput" placeholder="請貼上人工智慧服務金鑰" />
@@ -294,7 +333,9 @@
     </div>
 
     <div class="card">
-      <div class="card-header"><span class="pill-bar"></span>匯出 / 檢視設定檔內容</div>
+      <div class="card-header">
+        <div class="card-header-left"><span class="pill-bar"></span>匯出 / 檢視設定檔內容</div>
+      </div>
       <p class="desc">供後端排程程式讀取的完整結構化設定資料</p>
       <div class="btn-row">
         <button class="btn btn-secondary" onclick="copyConfigJson()">一鍵複製內容</button>
@@ -321,7 +362,23 @@
 </nav>
 
 <script>
-  const ALL_REGIONS = ["東京", "大阪", "京都", "名古屋", "福岡", "熊本", "札幌", "仙台", "橫濱"];
+  const JAPAN_AREAS = [
+    { name: "關東", sub: "東京・橫濱・千葉" },
+    { name: "關西", sub: "大阪・京都・神戶" },
+    { name: "東海", sub: "名古屋・靜岡" },
+    { name: "九州", sub: "福岡・熊本・鹿兒島" },
+    { name: "北陸", sub: "金澤・富山・新潟" },
+    { name: "山陰山陽", sub: "岡山・廣島・出雲" },
+    { name: "北海道", sub: "札幌・函館" },
+    { name: "東北", sub: "仙台・青森" },
+    { name: "四國", sub: "高松・松山" }
+  ];
+
+  const CATEGORY_LABELS = {
+    exhibition: "🎨 展覽・快閃",
+    music: "🎤 演唱會・音樂祭",
+    art: "🏛️ 美術館・特展"
+  };
 
   const BUILTIN_ALIASES = {
     "哥吉拉": ["ゴジラ", "GODZILLA"],
@@ -339,7 +396,7 @@
   const DEFAULT_CONFIG = {
     settings: {
       recipient_email: "",
-      regions: ["東京", "大阪", "福岡", "熊本"],
+      regions: ["關東", "關西", "九州"],
       enable_press: true,
       enable_museum: true,
       enable_ticket_search: true,
@@ -366,7 +423,9 @@
     events: [],
     eventsSha: null,
     lastUpdated: "",
-    filter: "ALL"
+    statusFilter: "ALL",
+    catFilter: "ALL",
+    editingTopicIndex: null
   };
 
   function cleanToken(raw) {
@@ -686,7 +745,45 @@
     }
   }
 
-  async function addTopic() {
+  /* 編輯追蹤清單項目 */
+  function startEditTopic(idx) {
+    const t = state.config.topics[idx];
+    if (!t) return;
+    state.editingTopicIndex = idx;
+
+    document.getElementById("newTopicName").value = t.name || "";
+    document.getElementById("newTopicCategory").value = t.category || "exhibition";
+    document.getElementById("newTopicAliases").value = (t.aliases || []).join(", ");
+    document.getElementById("newTopicX").value = (t.x_accounts || []).join(", ");
+    document.getElementById("newTopicExclude").value = (t.exclude || []).join(", ");
+
+    document.getElementById("topicFormCard").classList.add("editing-mode");
+    document.getElementById("topicFormTitle").textContent = `✏️ 正在編輯：${t.name}`;
+    document.getElementById("cancelEditBtn").style.display = "inline-flex";
+    const subBtn = document.getElementById("submitTopicBtn");
+    subBtn.textContent = "💾 儲存修改並同步至雲端";
+    subBtn.className = "btn btn-success";
+
+    document.getElementById("topicFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cancelEditTopic() {
+    state.editingTopicIndex = null;
+    document.getElementById("newTopicName").value = "";
+    document.getElementById("newTopicCategory").value = "exhibition";
+    document.getElementById("newTopicAliases").value = "";
+    document.getElementById("newTopicX").value = "";
+    document.getElementById("newTopicExclude").value = "";
+
+    document.getElementById("topicFormCard").classList.remove("editing-mode");
+    document.getElementById("topicFormTitle").textContent = "新增追蹤主題";
+    document.getElementById("cancelEditBtn").style.display = "none";
+    const subBtn = document.getElementById("submitTopicBtn");
+    subBtn.textContent = "＋ 新增主題並同步至雲端";
+    subBtn.className = "btn btn-primary";
+  }
+
+  async function submitTopicForm() {
     const name = document.getElementById("newTopicName").value.trim();
     if (!name) {
       showBanner("globalBanner", "請輸入追蹤主題名稱。", "error");
@@ -698,26 +795,34 @@
     const rawEx = document.getElementById("newTopicExclude").value;
 
     let aliases = rawAliases.split(/[,，]/).map(s => s.trim()).filter(Boolean);
-    if (!aliases.includes(name)) aliases.push(name);
+    if (aliases.length === 0) aliases.push(name);
 
     const x_accounts = rawX.split(/[,，]/).map(s => s.trim()).filter(Boolean);
     const exclude = rawEx.split(/[,，]/).map(s => s.trim()).filter(Boolean);
 
-    state.config.topics.unshift({
-      id: `topic-${Date.now()}`,
-      name,
-      category,
-      aliases,
-      x_accounts,
-      exclude,
-      enabled: true
-    });
+    if (state.editingTopicIndex !== null && state.config.topics[state.editingTopicIndex]) {
+      const old = state.config.topics[state.editingTopicIndex];
+      state.config.topics[state.editingTopicIndex] = {
+        ...old,
+        name,
+        category,
+        aliases,
+        x_accounts,
+        exclude
+      };
+    } else {
+      state.config.topics.unshift({
+        id: `topic-${Date.now()}`,
+        name,
+        category,
+        aliases,
+        x_accounts,
+        exclude,
+        enabled: true
+      });
+    }
 
-    document.getElementById("newTopicName").value = "";
-    document.getElementById("newTopicAliases").value = "";
-    document.getElementById("newTopicX").value = "";
-    document.getElementById("newTopicExclude").value = "";
-
+    cancelEditTopic();
     await saveConfigToGitHub();
   }
 
@@ -728,6 +833,7 @@
 
   async function deleteTopic(idx) {
     if (!confirm(`確定要刪除「${state.config.topics[idx].name}」嗎？`)) return;
+    if (state.editingTopicIndex === idx) cancelEditTopic();
     state.config.topics.splice(idx, 1);
     await saveConfigToGitHub();
   }
@@ -787,11 +893,31 @@
     }
   }
 
-  function setFilter(f, el) {
-    state.filter = f;
-    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  /* 情報看板雙層篩選 */
+  function setStatusFilter(f, el) {
+    state.statusFilter = f;
+    document.querySelectorAll("#statusFilterBar .chip").forEach(c => c.classList.remove("active"));
     el.classList.add("active");
     renderEvents();
+  }
+
+  function setCatFilter(cat, el) {
+    state.catFilter = cat;
+    document.querySelectorAll("#catFilterBar .chip").forEach(c => c.classList.remove("cat-active"));
+    el.classList.add("cat-active");
+    renderEvents();
+  }
+
+  function inferEventCategory(ev) {
+    if (ev.category && CATEGORY_LABELS[ev.category]) return ev.category;
+    // 相容舊資料：先比對所屬追蹤主題的設定分類
+    const matchedTopic = (state.config?.topics || []).find(t => t.name === ev.topic);
+    if (matchedTopic && matchedTopic.category) return matchedTopic.category;
+
+    const text = `${ev.topic || ""} ${ev.title || ""} ${ev.source || ""}`;
+    if (/美術館|博物館|国宝|浮世絵|地獄|妖怪|古典|museum\.or\.jp/i.test(text)) return "art";
+    if (/ツアー|ライブ|LIVE|フェス|公演|COUNTDOWN|RADIO CRAZY|音樂祭|演唱會|tuki\.|Ado/i.test(text)) return "music";
+    return "exhibition";
   }
 
   function renderEvents() {
@@ -802,46 +928,58 @@
       state.lastUpdated ? `最後掃描：${state.lastUpdated}` : `共 ${list.length} 筆情報`;
 
     const filtered = list.filter(ev => {
-      if (state.filter === "ACTIVE") return !ev.archived;
-      if (state.filter === "ARCHIVED") return !!ev.archived;
+      if (state.statusFilter === "ACTIVE" && ev.archived) return false;
+      if (state.statusFilter === "ARCHIVED" && !ev.archived) return false;
+      const evCat = inferEventCategory(ev);
+      if (state.catFilter !== "ALL" && evCat !== state.catFilter) return false;
       return true;
     });
 
     if (filtered.length === 0) {
-      container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:32px 16px;">目前沒有符合篩選條件的活動情報。<br><span style="font-size:12px;">可點擊右上角「⚡ 立即執行掃描」抓取最新資料。</span></div>`;
+      container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:32px 16px;">目前此分類下沒有符合條件的活動情報。<br><span style="font-size:12px;">可切換上方類別標籤，或點擊右上角「⚡ 立即執行掃描」。</span></div>`;
       return;
     }
 
-    container.innerHTML = filtered.map(ev => `
-      <div class="event-card ${ev.archived ? 'archived' : ''}">
-        <div class="ev-meta">
-          <span>[${escapeHtml(ev.topic || '未分類')}] ・ ${escapeHtml(ev.source || '')}</span>
-          <span class="ev-badge">${escapeHtml(ev.status || '情報')}</span>
+    container.innerHTML = filtered.map(ev => {
+      const evCat = inferEventCategory(ev);
+      const catBadge = CATEGORY_LABELS[evCat] || "🎨 展覽・快閃";
+      return `
+        <div class="event-card ${ev.archived ? 'archived' : ''}">
+          <div class="ev-meta">
+            <span>[${escapeHtml(ev.topic || '未分類')}] ・ ${escapeHtml(ev.source || '')}</span>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <span class="ev-cat-tag">${catBadge}</span>
+              <span class="ev-badge">${escapeHtml(ev.status || '情報')}</span>
+            </div>
+          </div>
+          <div class="ev-title">${escapeHtml(ev.title || '')}</div>
+          <div class="ev-info">
+            📅 <strong>時間：</strong>${escapeHtml(ev.dates || '未定')}<br>
+            📍 <strong>地點：</strong>${escapeHtml(ev.venue || '未定')}<br>
+            🎫 <strong>購票：</strong>${escapeHtml(ev.ticket_tip || '')}<br>
+            📝 <strong>重點：</strong>${escapeHtml(ev.summary || '')}
+          </div>
+          <div class="ev-actions">
+            <a href="${escapeHtml(ev.url || '#')}" target="_blank" rel="noopener">
+              <button class="btn btn-primary btn-sm" style="width:100%;">前往官方網站 / 售票頁 ➔</button>
+            </a>
+            <button class="btn btn-secondary btn-sm" onclick="toggleArchiveEvent('${escapeHtml(ev.id || '')}')">
+              ${ev.archived ? '取消封存' : '封存'}
+            </button>
+          </div>
         </div>
-        <div class="ev-title">${escapeHtml(ev.title || '')}</div>
-        <div class="ev-info">
-          📅 <strong>時間：</strong>${escapeHtml(ev.dates || '未定')}<br>
-          📍 <strong>地點：</strong>${escapeHtml(ev.venue || '未定')}<br>
-          🎫 <strong>購票：</strong>${escapeHtml(ev.ticket_tip || '')}<br>
-          📝 <strong>重點：</strong>${escapeHtml(ev.summary || '')}
-        </div>
-        <div class="ev-actions">
-          <a href="${escapeHtml(ev.url || '#')}" target="_blank" rel="noopener">
-            <button class="btn btn-primary btn-sm" style="width:100%;">前往官方網站 / 售票頁 ➔</button>
-          </a>
-          <button class="btn btn-secondary btn-sm" onclick="toggleArchiveEvent('${escapeHtml(ev.id || '')}')">
-            ${ev.archived ? '取消封存' : '封存'}
-          </button>
-        </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
   function renderRegions() {
     const selected = state.config?.settings?.regions || [];
     const grid = document.getElementById("regionGrid");
-    grid.innerHTML = ALL_REGIONS.map(r => `
-      <div class="region-opt ${selected.includes(r) ? 'selected' : ''}" onclick="toggleRegion('${r}')">${r}</div>
+    grid.innerHTML = JAPAN_AREAS.map(area => `
+      <div class="region-opt ${selected.includes(area.name) ? 'selected' : ''}" onclick="toggleRegion('${area.name}')">
+        ${area.name}
+        <small>${area.sub}</small>
+      </div>
     `).join("");
   }
 
@@ -858,8 +996,12 @@
     box.innerHTML = topics.map((t, idx) => `
       <div class="topic-item" style="opacity:${t.enabled === false ? 0.5 : 1};">
         <div class="topic-top">
-          <span class="topic-name">${escapeHtml(t.name)}</span>
-          <div style="display:flex;gap:6px;">
+          <div>
+            <div class="topic-name">${escapeHtml(t.name)}</div>
+            <div class="topic-cat-sub">${CATEGORY_LABELS[t.category] || '🎨 展覽・快閃'}</div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn btn-warning btn-sm" onclick="startEditTopic(${idx})">編輯</button>
             <button class="btn btn-secondary btn-sm" onclick="toggleTopicEnabled(${idx})">
               ${t.enabled === false ? '已暫停' : '追蹤中'}
             </button>

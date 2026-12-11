@@ -28,6 +28,22 @@
   },
   "topics": [
     {
+      "id": "topic-1796989628833",
+      "name": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "aliases": [
+        "仏像",
+        "妖怪",
+        "地獄絵",
+        "浮世絵",
+        "六道絵",
+        "特別展"
+      ],
+      "x_accounts": [],
+      "exclude": [],
+      "enabled": true
+    },
+    {
       "id": "topic-1796989601104",
       "name": "日本歷史古文物・刀劍特展",
       "category": "art",

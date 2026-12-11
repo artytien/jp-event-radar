@@ -63,7 +63,7 @@ def fetch_prtimes(keyword, topic_name, category):
         if resp.status_code != 200:
             return results, f"PR TIMES HTTP {resp.status_code}"
         soup = BeautifulSoup(resp.text, "html.parser")
-        for article in soup.select("article")[:4]:
+        for article in soup.select("article")[:3]:
             link_tag = article.find("a", href=True)
             title_tag = article.find(["h2", "h3"])
             if not link_tag or not title_tag:
@@ -116,50 +116,54 @@ def fetch_serper_search(topic, settings):
     search_window = "qdr:y" if is_exhibition_type else "qdr:m"
     query_tasks = []
 
-    # 1. 優先針對美術館/博物館特展搜尋日本兩大權威美術館情報網（設為最高優先級 priority=1）
-    if settings.get("enable_museum", True) and is_exhibition_type:
-        query_tasks.append((
-            "日本美術館情報網",
-            f"({aliases_expr}) (site:museum.or.jp OR site:artscape.jp) {excludes}",
-            "qdr:y",
-            1
-        ))
-        query_tasks.append((
-            "日本國立・公立博物館特展",
-            f"({aliases_expr}) (特別展 OR 企画展) (博物館 OR 美術館) {excludes}",
-            "qdr:y",
-            1
-        ))
+    # 針對美術館與博物館特展：將每個別名拆開單獨查詢，避免熱門詞（如地獄）獨佔前10名
+    if cat == "art":
+        for single_kw in expanded_aliases[:8]:
+            query_tasks.append((
+                f"日本美術館・博物館資料庫 ({single_kw})",
+                f'"{single_kw}" (特別展 OR 企画展) (美術館 OR 博物館 OR site:museum.or.jp OR site:artscape.jp OR site:tnm.jp OR site:kyohaku.go.jp OR site:narahaku.go.jp) (2026 OR 2027) {excludes}',
+                "qdr:y",
+                1
+            ))
+    else:
+        if settings.get("enable_museum", True) and is_exhibition_type:
+            query_tasks.append((
+                "日本美術館情報網",
+                f"({aliases_expr}) (site:museum.or.jp OR site:artscape.jp) {excludes}",
+                "qdr:y",
+                1
+            ))
 
-    if settings.get("enable_ticket_search", True):
-        query_tasks.append((
-            "全網活動 / 展覽 / 演出情報",
-            f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 特別企画 OR 発表) {excludes}",
-            search_window,
-            2
-        ))
-        query_tasks.append((
-            "日本售票網索引",
-            f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp/pia/event OR site:t.livepocket.jp) {excludes}",
-            search_window,
-            2
-        ))
+        if settings.get("enable_ticket_search", True):
+            query_tasks.append((
+                "全網活動 / 展覽 / 演出情報",
+                f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 特別企画 OR 発表) {excludes}",
+                search_window,
+                2
+            ))
+            query_tasks.append((
+                "日本售票網索引",
+                f"({aliases_expr}) (site:eplus.jp/sf/detail OR site:l-tike.com OR site:t.pia.jp/pia/event OR site:t.livepocket.jp) {excludes}",
+                search_window,
+                2
+            ))
 
-    if settings.get("enable_press", True):
-        query_tasks.append((
-            "Natalie 情報網",
-            f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 発表) site:natalie.mu {excludes}",
-            search_window,
-            2
-        ))
+        if settings.get("enable_press", True):
+            query_tasks.append((
+                "Natalie 情報網",
+                f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 発表) site:natalie.mu {excludes}",
+                search_window,
+                2
+            ))
 
     results = []
+    num_per_query = 5 if cat == "art" else 8
     for source_label, q, time_range, prio in query_tasks:
         try:
             resp = requests.post(
                 "https://google.serper.dev/search",
                 headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
-                json={"q": q, "gl": "jp", "hl": "ja", "num": 10, "tbs": time_range},
+                json={"q": q, "gl": "jp", "hl": "ja", "num": num_per_query, "tbs": time_range},
                 timeout=15
             )
             if resp.status_code != 200:
@@ -249,9 +253,9 @@ def summarize_with_gemini(raw_items, regions, existing_events):
    以下是資料庫中「已經收錄過」的活動清單：
    {json.dumps(existing_summary, ensure_ascii=False)}
    若本次抓到的資料與上述既有清單是**同一場活動或同一場巡演/展覽**（即使來源網址不同），**請直接忽略不要輸出**！只有在「全新活動」或「既有巡展新增了不同城市會場」時才輸出。
-2. **積極收錄美術館與博物館特展（重要）**：
-   - 凡是日本美術館、博物館舉辦的特別展、企画展（包含國寶、佛像、浮世繪、地獄繪、妖怪、古典美術），只要展期**尚未結束（晚於 {TODAY_STR}）或日期標示為 2026/2027 年**，**請務必收錄**！即使搜尋摘要中未寫出詳細票價或售票方式，也請保留並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
-   - **僅剔除**：展期已完全結束的舊展、純公仔模型廣告、寺廟日常法會與二手拍賣。
+2. **積極收錄美術館與博物館特展（極重要）**：
+   - 凡是日本美術館、博物館舉辦的特別展、企画展（包含國寶、佛像、浮世繪、地獄繪、妖怪、古典美術），只要展期**尚未結束（晚於 {TODAY_STR}）或日期標示為 2026/2027 年**，**請務必全數收錄**（不要因為未寫票價或非偏好地區就刪除）！在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
+   - **僅剔除**：展期已完全結束（早於 {TODAY_STR}）的舊展、純公仔模型廣告、寺廟日常法會與二手拍賣。
 3. **本批資料內部合併（去重）**：若同一場展覽或演出同時出現多個來源，請合併為單一筆紀錄。
 4. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次，請在地點欄位清楚標註都道府縣與場館名稱。
 5. **自動判斷情報分類 (`category`)**：
@@ -433,7 +437,7 @@ def main():
         search_kws = aliases[:8] if aliases else [t_name]
         topic_items = []
 
-        # 1. 先執行 Serper 搜尋（讓高優先級的美術館資料庫 museum.or.jp / artscape.jp 排在最前面）
+        # 1. 先執行 Serper 搜尋（美術館類別將逐一拆分別名搜尋日本四大國立博物館與美術館資料庫）
         items_s, err_s = fetch_serper_search(topic, settings)
         if err_s:
             warnings.append(err_s)
@@ -446,18 +450,18 @@ def main():
                 warnings.append(err_x)
             topic_items.extend(items_x)
 
-        # 3. 最後執行 PR TIMES 新聞稿（避免商業新聞稿擠掉美術館官方資料庫）
-        if settings.get("enable_press", True):
-            for kw in search_kws:
+        # 3. 最後執行 PR TIMES 新聞稿（美術館類別僅在結果不足時補充，避免商業新聞稿擠壓）
+        if settings.get("enable_press", True) and cat != "art":
+            for kw in search_kws[:3]:
                 items, err = fetch_prtimes(kw, t_name, cat)
                 if err:
                     warnings.append(err)
                 topic_items.extend(items)
                 time.sleep(0.6)
 
-        # 依照 priority 排序（priority=1 的美術館資料庫與官方 X 優先保留），每個主題保留最多 15 筆
         topic_items.sort(key=lambda x: x.get("priority", 2))
 
+        max_per_topic = 20 if cat == "art" else 14
         topic_fresh = []
         for item in topic_items:
             u = item.get("url", "").strip()
@@ -465,7 +469,7 @@ def main():
                 continue
             seen_urls.add(u)
             topic_fresh.append(item)
-            if len(topic_fresh) >= 15:
+            if len(topic_fresh) >= max_per_topic:
                 break
 
         balanced_pool.extend(topic_fresh)

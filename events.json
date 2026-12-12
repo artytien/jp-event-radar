@@ -1,6 +1,79 @@
 {
-  "last_updated": "2026-12-11 20:25:56",
+  "last_updated": "2026-12-12 12:56:36",
   "events": [
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "category": "exhibition",
+      "title": "「鋼の錬金術師×黄泉のツガイ展 愛知会場」名古屋PARCO",
+      "status": "即將開賣 / 展覽預告",
+      "dates": "近期開催預定",
+      "venue": "愛知縣 名古屋PARCO 南館",
+      "ticket_tip": "詳細售票資訊請靜候官方特設網站或名古屋PARCO公告。",
+      "summary": "集結《鋼之鍊金術師》與《黃泉使者》兩大名作的特別企劃展，名古屋PARCO愛知場次即將登場。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000004198.000003639.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000004198.000003639.html",
+      "source": "PR TIMES / 全網活動",
+      "id": "2b1bf8ede7255288",
+      "discovered_at": "2026-12-12",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "category": "exhibition",
+      "title": "アニメ特撮アーカイブ展『新世紀エヴァンゲリオン』海老名会場",
+      "status": "展覽進行中",
+      "dates": "2026/12/02起",
+      "venue": "神奈川縣 海老名市 海老名丸井 5樓活動空間",
+      "ticket_tip": "可於會場購買當日券，或透過 Lawson Ticket 購買預售票與限量紀念壓克力板組合。",
+      "summary": "展示新世紀福音戰士系列的珍貴動畫特撮檔案與製作資料，並販售海老名會場限定特典壓克力板。",
+      "official_url": "https://l-tike.com/event/mevent/?mid=800410",
+      "ticket_links": [
+        {
+          "label": "Lawson Ticket (ローソンチケット)",
+          "url": "https://l-tike.com/order/?gLcode=33791&gPfKey=20261202000002354737&gEntryMthd=02&gScheduleNo=2&gCarrierCd=01&gPfName=%E3%82%A2%E3%83%8B%E3%83%A1%E7%89%B9%E6%92%AE%E3%82%A2%E3%83%BC%E3%82%B9%E3%82%A4%E3%83%96%E5%B1%95%E3%80%8E%E6%96%B0%E4%B8%96%E7%B4%80%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%B3%E3%82%B2%E3%83%AA%E3%82%AA%E3%80%8F&gBaseVenueCd=35402"
+        }
+      ],
+      "url": "https://l-tike.com/event/mevent/?mid=800410",
+      "source": "日本售票網索引 + Lawson Ticket",
+      "id": "b20f8a0a6bdf179a",
+      "discovered_at": "2026-12-12",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "category": "exhibition",
+      "title": "エヴァや鬼滅がドローンショーに ― 横浜・⼋景島シーパラダイス",
+      "status": "聯名企劃",
+      "dates": "2026/12起",
+      "venue": "神奈川縣 橫濱市 橫濱八景島海島樂園",
+      "ticket_tip": "可於八景島海島樂園官方網站查詢入園與觀賞ドローンショー（無人機燈光秀）的詳細資訊。",
+      "summary": "橫濱八景島海島樂園推出大型無人機燈光秀，集結《新世紀福音戰士》、《鬼滅之刃》與《超人力霸王》等知名IP震撼登場。",
+      "official_url": "https://www.museum.or.jp/news/114485",
+      "ticket_links": [],
+      "url": "https://www.museum.or.jp/news/114485",
+      "source": "官方與樂園特設網站",
+      "id": "fd74792154a4922e",
+      "discovered_at": "2026-12-12",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "category": "exhibition",
+      "title": "EVANGELION: Δ CROSS REFLECTIONS 特別イベント",
+      "status": "即將開賣",
+      "dates": "2027年1月",
+      "venue": "東京都 千代田區 秋葉原",
+      "ticket_tip": "詳細活動參與辦法與售票資訊請密切關注官方後續公告。",
+      "summary": "《新世紀福音戰士》特別活動「EVANGELION: Δ CROSS REFLECTIONS」預定於2027年1月在秋葉原盛大舉辦。",
+      "official_url": "https://www.google.com/goto?url=CAEShwEBxCJF18cuewrbjDWOZvp5bi7RqIvSQDI8-i5GmrmsX2adCFcLHTMx0Wk3ycg-nQu6RiSXrDmGAFgrW3V8M8yT25R7Ly2czuaeP0HkCNDAtWY1q2TaQ75fPRKNRZ0MW04yxczXZv1jYMIo--EK0dpKVxlo35dw-is9cZX0t250vAxlFbBa5_w&gsessionid=FwFhds6H_NO6ySxjBgFIvy84gXuRDyghhzjegwac53eD3tcY3FhDxg",
+      "ticket_links": [],
+      "url": "https://www.google.com/goto?url=CAEShwEBxCJF18cuewrbjDWOZvp5bi7RqIvSQDI8-i5GmrmsX2adCFcLHTMx0Wk3ycg-nQu6RiSXrDmGAFgrW3V8M8yT25R7Ly2czuaeP0HkCNDAtWY1q2TaQ75fPRKNRZ0MW04yxczXZv1jYMIo--EK0dpKVxlo35dw-is9cZX0t250vAxlFbBa5_w&gsessionid=FwFhds6H_NO6ySxjBgFIvy84gXuRDyghhzjegwac53eD3tcY3FhDxg",
+      "source": "全網活動 / 官網 / 演出情報",
+      "id": "6f96409304d3cf17",
+      "discovered_at": "2026-12-12",
+      "archived": false
+    },
     {
       "topic": "tuki.",
       "category": "music",

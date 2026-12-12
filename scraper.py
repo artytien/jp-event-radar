@@ -59,6 +59,18 @@ def normalize_title(title):
     return t.lower()
 
 
+def make_date_city_key(topic, dates, venue):
+    """建立「主題 + 正規化展期 + 都道府縣」指紋，防止同一場展覽因不同媒體報導而重複收錄"""
+    d = re.sub(r"[\s\-〜~～/／年月日起]", "", str(dates or ""))
+    if len(d) < 6:
+        return ""
+    pref_match = re.search(r"(北海道|東京都|大阪府|京都府|.{2,3}[県縣])", str(venue or ""))
+    pref = pref_match.group(1).replace("縣", "県") if pref_match else ""
+    if not pref:
+        return ""
+    return f"{topic}|{d}|{pref}"
+
+
 def fetch_prtimes(keyword, topic_name, category):
     """抓取日本 PR TIMES 新聞稿站內搜尋結果"""
     results = []
@@ -124,7 +136,6 @@ def fetch_serper_search(topic, settings):
 
     if cat == "art":
         for single_kw in expanded_aliases[:8]:
-            # 加入 開催 詞彙，同時涵蓋美術館特展與百貨/商業展廳特展（如東京地獄展）
             query_tasks.append((
                 f"美術館・特展展訊 ({single_kw})",
                 f'"{single_kw}" (美術館 OR 博物館 OR 特別展 OR 企画展 OR 開催) (2026 OR 2027 OR 令和8 OR 令和9) {excludes}',
@@ -268,7 +279,8 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
     art_extra_rule = ""
     if topic_cat == "art":
         art_extra_rule = f"""
-   - **【美術館・博物館與藝文特展專屬規則】**：只要網頁是日本美術館、博物館或商業展廳的特別展、企画展與主題特展（包含《地獄に堕ちる展》東京場、佛像、妖怪、國寶、浮世繪、刀劍等），且展期尚未結束（晚於 {TODAY_STR}），請務必收錄並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。不同城市的巡迴場次（例如大阪場與東京場）請視為兩筆獨立活動分別輸出。
+   - **【美術館・博物館與藝文特展專屬規則】**：只要網頁是日本美術館、博物館或商業展廳的特別展、企画展與主題特展（包含《地獄に堕ちる展》東京場、佛像、妖怪、國寶、浮世繪、刀劍等），且展期尚未結束（晚於 {TODAY_STR}），請務必收錄並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
+   - **【嚴禁同城多媒體重複輸出】**：同一場展覽在同一個城市（例如大阪難波場），即使同時出現美術手帖、PR TIMES、地方情報網等 3 篇報導，**也只能合併輸出為 1 筆**！只有不同城市場次（例如大阪場與東京場）才分開列出。
         """
 
     prompt = f"""
@@ -281,7 +293,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
 2. **嚴格比對既有歷史清單（防重複）**：
    以下是該主題「已經收錄過」的活動清單：
    {json.dumps(existing_summary, ensure_ascii=False)}
-   若本次抓到的資料與上述既有清單是**同一場活動且同一城市場次**，**請直接忽略不要輸出**！若為不同城市場次（如已收錄大阪場，本次出現東京場）則必須保留輸出。
+   若本次抓到的資料與上述既有清單是**同一場活動且同一城市/展期**，**請直接忽略不要輸出**！若為不同城市場次（如已收錄大阪場，本次出現東京場）則必須保留輸出。
 3. **本批資料內部合併並分離「官網/情報頁」與「多平台購票網址」**：
    - 若同一場活動同時出現官方特設網站、Natalie 新聞、X 貼文，以及多個售票網（如 `eplus.jp`、`l-tike.com`、`t.pia.jp`、`livepocket.jp`、`asoview.com`），請合併為單一筆紀錄。
    - **`official_url`**：優先填入官方特設網站、新聞報導或官方 SNS 消息頁面網址。
@@ -296,7 +308,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
     "category": "{topic_cat}",
     "title": "活動完整繁體中文名稱（可保留日文副標）",
     "status": "展覽進行中 / 抽票中 / 即將開賣 / 出演決定 / 聯名企劃",
-    "dates": "明確的活動展期或演出日期（例如 2026/12/29 或 2027/01/29起）",
+    "dates": "明確的活動展期或演出日期（例如 2026/12/29 或 2027/01/29～2027/03/28）",
     "venue": "都道府縣與具體場館名稱",
     "ticket_tip": "購票方式與海外購票難度提示",
     "summary": "60字以內精簡重點（包含展品亮點、特別場次或抽選截止日）",
@@ -305,7 +317,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
       {{"label": "售票平台名稱（如 e+ / Lawson / Pia）", "url": "對應購票網址"}}
     ],
     "url": "主要代表網址（與 official_url 相同，若無則填第一個購票網址）",
-    "source": "情報來源（如：官方網站 + e+ + Lawson Ticket）"
+    "source": "情報來源（如：官方網站 + Lawson Ticket）"
   }}
 ]
 
@@ -459,6 +471,11 @@ def main():
     existing_ids = {ev.get("id") for ev in existing_events if ev.get("id")}
     existing_urls = {ev.get("url") for ev in existing_events if ev.get("url")}
     existing_norm_titles = {normalize_title(ev.get("title", "")) for ev in existing_events if ev.get("title")}
+    existing_date_cities = {
+        make_date_city_key(ev.get("topic", ""), ev.get("dates", ""), ev.get("venue", ""))
+        for ev in existing_events
+    }
+    existing_date_cities.discard("")
 
     settings = config.get("settings", {})
     regions = settings.get("regions", [])
@@ -487,7 +504,6 @@ def main():
                 warnings.append(err_x)
             topic_items.extend(items_x)
 
-        # 保留 PR TIMES 補充搜尋（art 類別取前 2 個關鍵字，確保商業展廳發布的新聞稿如東京地獄展也能被抓到）
         if settings.get("enable_press", True):
             pr_limit = 2 if cat == "art" else 3
             for kw in search_kws[:pr_limit]:
@@ -524,10 +540,20 @@ def main():
         ev["url"] = main_url
         ev_id = make_id(ev.get("title", "") + main_url)
         norm_t = normalize_title(ev.get("title", ""))
-        if ev_id in existing_ids or main_url in existing_urls or (norm_t and norm_t in existing_norm_titles):
+        dc_key = make_date_city_key(ev.get("topic", ""), ev.get("dates", ""), ev.get("venue", ""))
+
+        if (
+            ev_id in existing_ids
+            or main_url in existing_urls
+            or (norm_t and norm_t in existing_norm_titles)
+            or (dc_key and dc_key in existing_date_cities)
+        ):
             continue
+
         if norm_t:
             existing_norm_titles.add(norm_t)
+        if dc_key:
+            existing_date_cities.add(dc_key)
         ev["id"] = ev_id
         ev["discovered_at"] = TODAY_STR
         ev["archived"] = False

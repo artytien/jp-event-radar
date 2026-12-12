@@ -82,7 +82,9 @@
       "aliases": [
         "Ado"
       ],
-      "x_accounts": [],
+      "x_accounts": [
+        "@ado1024imokenp"
+      ],
       "exclude": [],
       "enabled": true
     },

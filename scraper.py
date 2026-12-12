@@ -124,9 +124,10 @@ def fetch_serper_search(topic, settings):
 
     if cat == "art":
         for single_kw in expanded_aliases[:8]:
+            # 加入 開催 詞彙，同時涵蓋美術館特展與百貨/商業展廳特展（如東京地獄展）
             query_tasks.append((
-                f"美術館・博物館展訊 ({single_kw})",
-                f'"{single_kw}" (美術館 OR 博物館 OR 特別展 OR 企画展) (2026 OR 2027 OR 令和8 OR 令和9) {excludes}',
+                f"美術館・特展展訊 ({single_kw})",
+                f'"{single_kw}" (美術館 OR 博物館 OR 特別展 OR 企画展 OR 開催) (2026 OR 2027 OR 令和8 OR 令和9) {excludes}',
                 "qdr:m6",
                 1
             ))
@@ -145,7 +146,6 @@ def fetch_serper_search(topic, settings):
                 1
             ))
 
-        # 針對歌手/音樂類別：獨立一條「音樂祭・出演決定・時間表」專屬查詢，避免被專輯/單獨公演新聞擠掉
         if cat == "music":
             query_tasks.append((
                 "官方網站 / 音樂祭出演情報",
@@ -268,7 +268,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
     art_extra_rule = ""
     if topic_cat == "art":
         art_extra_rule = f"""
-   - **【美術館・博物館特展專屬規則】**：只要網頁是日本美術館或博物館的特別展、企画展，且展期尚未結束（晚於 {TODAY_STR}），請務必收錄並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
+   - **【美術館・博物館與藝文特展專屬規則】**：只要網頁是日本美術館、博物館或商業展廳的特別展、企画展與主題特展（包含《地獄に堕ちる展》東京場、佛像、妖怪、國寶、浮世繪、刀劍等），且展期尚未結束（晚於 {TODAY_STR}），請務必收錄並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。不同城市的巡迴場次（例如大阪場與東京場）請視為兩筆獨立活動分別輸出。
         """
 
     prompt = f"""
@@ -281,7 +281,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
 2. **嚴格比對既有歷史清單（防重複）**：
    以下是該主題「已經收錄過」的活動清單：
    {json.dumps(existing_summary, ensure_ascii=False)}
-   若本次抓到的資料與上述既有清單是**同一場活動或同一場展覽**（即使來源網址不同），**請直接忽略不要輸出**！
+   若本次抓到的資料與上述既有清單是**同一場活動且同一城市場次**，**請直接忽略不要輸出**！若為不同城市場次（如已收錄大阪場，本次出現東京場）則必須保留輸出。
 3. **本批資料內部合併並分離「官網/情報頁」與「多平台購票網址」**：
    - 若同一場活動同時出現官方特設網站、Natalie 新聞、X 貼文，以及多個售票網（如 `eplus.jp`、`l-tike.com`、`t.pia.jp`、`livepocket.jp`、`asoview.com`），請合併為單一筆紀錄。
    - **`official_url`**：優先填入官方特設網站、新聞報導或官方 SNS 消息頁面網址。
@@ -296,7 +296,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
     "category": "{topic_cat}",
     "title": "活動完整繁體中文名稱（可保留日文副標）",
     "status": "展覽進行中 / 抽票中 / 即將開賣 / 出演決定 / 聯名企劃",
-    "dates": "明確的活動展期或演出日期（例如 2026/12/29 或 2027年春預定）",
+    "dates": "明確的活動展期或演出日期（例如 2026/12/29 或 2027/01/29起）",
     "venue": "都道府縣與具體場館名稱",
     "ticket_tip": "購票方式與海外購票難度提示",
     "summary": "60字以內精簡重點（包含展品亮點、特別場次或抽選截止日）",
@@ -487,8 +487,10 @@ def main():
                 warnings.append(err_x)
             topic_items.extend(items_x)
 
-        if settings.get("enable_press", True) and (cat != "art" or len(topic_items) == 0):
-            for kw in search_kws[:3]:
+        # 保留 PR TIMES 補充搜尋（art 類別取前 2 個關鍵字，確保商業展廳發布的新聞稿如東京地獄展也能被抓到）
+        if settings.get("enable_press", True):
+            pr_limit = 2 if cat == "art" else 3
+            for kw in search_kws[:pr_limit]:
                 items, err = fetch_prtimes(kw, t_name, cat)
                 if err:
                     warnings.append(err)

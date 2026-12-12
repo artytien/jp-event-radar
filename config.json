@@ -150,26 +150,6 @@
         "中古"
       ],
       "enabled": true
-    },
-    {
-      "id": "art_hell",
-      "name": "日本藝文・古典怪異特展",
-      "category": "art",
-      "aliases": [
-        "地獄絵",
-        "地獄草紙",
-        "六道絵",
-        "妖怪",
-        "浮世絵",
-        "国宝",
-        "仏像"
-      ],
-      "x_accounts": [],
-      "exclude": [
-        "論文",
-        "古本販売"
-      ],
-      "enabled": true
     }
   ]
 }

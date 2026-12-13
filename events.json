@@ -1,6 +1,123 @@
 {
-  "last_updated": "2026-12-13 08:20:43",
+  "last_updated": "2026-12-13 08:46:45",
   "events": [
+    {
+      "topic": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "title": "體驗型展覧會「地獄に堕ちる展」【東京】",
+      "status": "即將開賣",
+      "dates": "2027/01/29～",
+      "venue": "東京都（詳細場館請見官網公告）",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "大阪好評舉辦中的體驗型展覽「地獄に堕ちる展」確認移師東京，運用最先端技術與巨大螢幕讓觀眾身歷其境體驗地獄繪世界。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000000004.000189703.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000000004.000189703.html",
+      "source": "PR TIMES 新聞稿",
+      "id": "70c910dbbe9f4d9d",
+      "discovered_at": "2026-12-13",
+      "archived": false
+    },
+    {
+      "topic": "Ado",
+      "category": "music",
+      "title": "Ado的歌ってみたツアー2027（大阪公演）【大阪】",
+      "status": "抽票中 / 即將開賣",
+      "dates": "2027年春季（詳細日程依官網公告）",
+      "venue": "大阪府 大阪市 Asueアリーナ大阪",
+      "ticket_tip": "需透過官方粉絲俱樂部先行或各大售票平台抽選，海外粉絲建議透過官方指定管道或配合日本門號/信用卡進行登記。",
+      "summary": "慶祝歌い手活動10週年，Ado舉辦全新「歌ってみたツアー」巡迴演唱會，大阪場次盛大開唱！",
+      "official_url": "https://natalie.mu/music/news/694322",
+      "ticket_links": [
+        {
+          "label": "LAWSON TICKET (ローソンチケット)",
+          "url": "https://l-tike.com/"
+        }
+      ],
+      "url": "https://natalie.mu/music/news/694322",
+      "source": "Natalie 情報網",
+      "id": "6553873efaad5ebe",
+      "discovered_at": "2026-12-13",
+      "archived": false
+    },
+    {
+      "topic": "Ado",
+      "category": "music",
+      "title": "Ado的歌ってみたツアー2027（愛知公演）【愛知】",
+      "status": "抽票中 / 即將開賣",
+      "dates": "2027年春季（詳細日程依官網公告）",
+      "venue": "愛知縣 名古屋市 ポートメッセなごや 第1展示館",
+      "ticket_tip": "採取抽選制，建議提前加入Ado官方付費會員「Adoのドキドキ秘密基地」以增加中選機率。",
+      "summary": "Ado 10週年歌ってみたツアー愛知場，帶來震撼的翻唱與原創曲目現場演出。",
+      "official_url": "https://natalie.mu/music/news/694322",
+      "ticket_links": [
+        {
+          "label": "LAWSON TICKET (ローソンチケット)",
+          "url": "https://l-tike.com/"
+        }
+      ],
+      "url": "https://natalie.mu/music/news/694322",
+      "source": "Natalie 情報網",
+      "id": "122661f5184c70a5",
+      "discovered_at": "2026-12-13",
+      "archived": false
+    },
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "category": "exhibition",
+      "title": "鋼の錬金術師×黄泉のツガイ展【愛知県・名古屋市】",
+      "status": "展覽進行中 / 即將開展",
+      "dates": "2026/12/16起（具體展期請見名古屋PARCO官網公告）",
+      "venue": "愛知縣名古屋市 名古屋PARCO 南館",
+      "ticket_tip": "可於日本各大售票平台預購，建議提前確認入場時段。",
+      "summary": "荒川弘老師人氣作品「鋼之鍊金術師」與「黃泉使者」聯合特展移師名古屋，展出豐富原畫與繪製主視覺周邊。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000004198.000003639.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000004198.000003639.html",
+      "source": "PR TIMES 新聞稿",
+      "id": "08fc6fa282c94142",
+      "discovered_at": "2026-12-13",
+      "archived": false
+    },
+    {
+      "topic": "哥吉拉系列",
+      "category": "exhibition",
+      "title": "JR大宮駅「GODZILLA STATION」【埼玉県・さいたま市】",
+      "status": "即將開賣 / 快閃店",
+      "dates": "2026/12/18～2026/12/25",
+      "venue": "埼玉縣さいたま市 JR大宮駅",
+      "ticket_tip": "車站內期間限定快閃店，自由入場，建議留意人潮並準備交通IC卡。",
+      "summary": "JR大宮站將舉辦期間限定的「GODZILLA STATION」快閃店，販售多款哥吉拉周邊商品。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000000142.000136134.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000000142.000136134.html",
+      "source": "PR TIMES 新聞稿",
+      "id": "382089bb724b1769",
+      "discovered_at": "2026-12-13",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "category": "exhibition",
+      "title": "「エヴァンゲリオン」ウインドシンフォニー【日本國內指定場館】",
+      "status": "售票中",
+      "dates": "依官方公告",
+      "venue": "日本全國巡迴演出場館（詳見チケットぴあ公告）",
+      "ticket_tip": "可透過チケットぴあ（Ticket Pia）進行線上預約與購票。",
+      "summary": "以管樂交響的形式重新演繹《新世紀福音戰士》經典配樂，帶給樂迷震撼的聽覺饗宴。",
+      "official_url": "https://t.pia.jp/pia/event/event.do?eventCd=2614897",
+      "ticket_links": [
+        {
+          "label": "チケットぴあ (Ticket Pia)",
+          "url": "https://t.pia.jp/pia/event/event.do?eventCd=2614897"
+        }
+      ],
+      "url": "https://t.pia.jp/pia/event/event.do?eventCd=2614897",
+      "source": "日本售票網索引",
+      "id": "d39f9ecef20ab0c2",
+      "discovered_at": "2026-12-13",
+      "archived": false
+    },
     {
       "topic": "佛像・妖怪・浮世繪特展",
       "category": "art",

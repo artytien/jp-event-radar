@@ -53,15 +53,15 @@ def make_id(text):
 
 
 def normalize_title(title):
-    """去除括號內副標、場次後綴、空白與標點符號，用於跨主題比對是否為同一場活動"""
-    t = re.sub(r"[（\(].*?[）\)]", "", str(title))
-    t = re.sub(r"(體驗型展覽|特別展|企画展|東京場|大阪場|福岡場|名古屋場|愛知場)", "", t)
+    """去除裝飾前綴與標點符號，但保留「東京場/大阪場」等城市差異，避免不同城市巡展互相誤殺"""
+    t = re.sub(r"[（\(][^）\)]*[）\)]", "", str(title))
+    t = re.sub(r"(體驗型展覽|特別展|企画展)", "", t)
     t = re.sub(r"[\s\-・×:：!！?？「」『』【】\[\]〜~～/／]", "", t)
     return t.lower()
 
 
 def make_date_city_key(dates, venue):
-    """跨主題建立「純數字展期 + 都道府縣」指紋（忽略星期幾括號與主題名稱差異）"""
+    """跨主題建立「純數字展期 + 都道府縣」指紋（不同城市或不同展期不會互相阻擋）"""
     clean_d = re.sub(r"[（\(][^）\)]*[）\)]", "", str(dates or ""))
     digits = "".join(re.findall(r"\d+", clean_d))
     if len(digits) < 6:
@@ -273,16 +273,15 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
     client = genai.Client(api_key=api_key)
     region_str = "、".join(regions) if regions else "全日本"
 
-    # 改為傳入「全資料庫」既有活動供跨主題防重複比對
     existing_summary = [
         {"title": e.get("title"), "dates": e.get("dates"), "venue": e.get("venue")}
-        for e in existing_events[:60]
+        for e in existing_events[:60] if not e.get("archived")
     ]
 
     art_extra_rule = ""
     if topic_cat == "art":
         art_extra_rule = f"""
-   - **【美術館・博物館與藝文特展專屬規則】**：只要網頁是日本美術館、博物館或商業展廳的特別展、企画展與主題特展（包含《地獄に堕ちる展》東京場、佛像、妖怪、國寶、浮世繪、刀劍等），且展期尚未結束（晚於 {TODAY_STR}），請務必收錄並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。不同城市的巡迴場次（例如大阪場與東京場）請視為兩筆獨立活動分別輸出。
+   - **【美術館・博物館與藝文特展專屬規則】**：只要網頁是日本美術館、博物館或商業展廳的特別展、企画展與主題特展（包含《地獄に堕ちる展》東京場、佛像、妖怪、國寶、浮世繪、刀劍等），且展期尚未結束（晚於 {TODAY_STR}），請務必收錄並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。**不同城市的巡迴場次（例如大阪場與東京場）必須視為兩筆獨立活動分別輸出**。
    - **【嚴禁同城多媒體重複輸出】**：同一場展覽在同一個城市（例如大阪難波場），即使同時出現美術手帖、PR TIMES、地方情報網等 3 篇報導，**也只能合併輸出為 1 筆**！
         """
 
@@ -294,9 +293,9 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
    - 今天是 **{TODAY_STR}**。凡是展期結束日或演出日期早於 {TODAY_STR} 的活動，**一律直接丟棄**！
    - **嚴禁臆測「近期開催」**：如果搜尋摘要中**完全沒有提到任何具體年份、月份或季節**（例如「2026年12月」、「2027年春」），極可能是已結束的過期售票殘留頁面，**請直接忽略不要輸出**！
 2. **嚴格比對全資料庫既有歷史清單（跨主題防重複）**：
-   以下是資料庫中「已經收錄過」的所有活動清單：
+   以下是資料庫中「已經收錄過」的活動清單：
    {json.dumps(existing_summary, ensure_ascii=False)}
-   若本次抓到的資料與上述既有清單是**同一場活動且同一城市/展期**（即使屬於不同追蹤主題或不同來源網址），**請直接忽略不要輸出**！若為不同城市場次（如已收錄大阪場，本次出現東京場）則必須保留輸出。
+   若本次抓到的資料與上述既有清單是**同一場活動且同一城市/展期**，**請直接忽略不要輸出**！若為不同城市場次（如已收錄大阪場，本次出現東京場）則必須保留輸出。
 3. **本批資料內部合併並分離「官網/情報頁」與「多平台購票網址」**：
    - 若同一場活動同時出現官方特設網站、Natalie 新聞、X 貼文，以及多個售票網（如 `eplus.jp`、`l-tike.com`、`t.pia.jp`、`livepocket.jp`、`asoview.com`），請合併為單一筆紀錄。
    - **`official_url`**：優先填入官方特設網站、新聞報導或官方 SNS 消息頁面網址。
@@ -309,7 +308,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
   {{
     "topic": "{topic_name}",
     "category": "{topic_cat}",
-    "title": "活動完整繁體中文名稱（可保留日文副標）",
+    "title": "活動完整繁體中文名稱（可保留日文副標並標註城市場次）",
     "status": "展覽進行中 / 抽票中 / 即將開賣 / 出演決定 / 聯名企劃",
     "dates": "明確的活動展期或演出日期（例如 2026/12/29 或 2027/01/29～2027/03/28）",
     "venue": "都道府縣與具體場館名稱",
@@ -471,12 +470,12 @@ def main():
     config = load_json(CONFIG_FILE, {"settings": {}, "topics": []})
     history_data = load_json(EVENTS_FILE, {"last_updated": "", "events": []})
     existing_events = history_data.get("events", [])
-    existing_ids = {ev.get("id") for ev in existing_events if ev.get("id")}
-    existing_urls = {ev.get("url") for ev in existing_events if ev.get("url")}
-    existing_norm_titles = {normalize_title(ev.get("title", "")) for ev in existing_events if ev.get("title")}
+    existing_ids = {ev.get("id") for ev in existing_events if ev.get("id") and not ev.get("archived")}
+    existing_urls = {ev.get("url") for ev in existing_events if ev.get("url") and not ev.get("archived")}
+    existing_norm_titles = {normalize_title(ev.get("title", "")) for ev in existing_events if ev.get("title") and not ev.get("archived")}
     existing_date_cities = {
         make_date_city_key(ev.get("dates", ""), ev.get("venue", ""))
-        for ev in existing_events
+        for ev in existing_events if not ev.get("archived")
     }
     existing_date_cities.discard("")
 
@@ -509,8 +508,8 @@ def main():
 
         pr_items = []
         if settings.get("enable_press", True):
-            pr_limit = 2 if cat == "art" else 3
-            for kw in search_kws[:pr_limit]:
+            # 完整輪詢最多 6 個別名搜 PR TIMES，確保排在後面的「地獄絵」也能搜到東京場新聞稿
+            for kw in search_kws[:6]:
                 items, err = fetch_prtimes(kw, t_name, cat)
                 if err:
                     warnings.append(err)
@@ -530,8 +529,7 @@ def main():
             if len(topic_fresh) >= max_per_topic:
                 break
 
-        # 強制保底納入 PR TIMES 新聞稿（最多 4 筆），確保東京商業特展（如東京地獄展）不會被美術館資料庫擠出名單
-        for p_item in pr_items[:4]:
+        for p_item in pr_items[:6]:
             u = p_item.get("url", "").strip()
             if u and u not in existing_urls and u not in seen_urls:
                 seen_urls.add(u)
@@ -542,7 +540,6 @@ def main():
             curated, ai_warn = summarize_topic_with_gemini(t_name, cat, topic_fresh, regions, existing_events)
             if ai_warn:
                 warnings.append(ai_warn)
-            # 即時把新萃取的活動納入比對池，防止同一輪掃描中後續主題重複收錄
             existing_events = curated + existing_events
             all_curated_events.extend(curated)
             time.sleep(2)

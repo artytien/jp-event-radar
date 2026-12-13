@@ -1,6 +1,23 @@
 {
-  "last_updated": "2026-12-13 08:04:48",
+  "last_updated": "2026-12-13 08:20:43",
   "events": [
+    {
+      "topic": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "title": "特別展「浮世絵の風景画を楽しむ 広重＋北斎」",
+      "status": "展覽進行中",
+      "dates": "2026/10/22～2027/01/17",
+      "venue": "兵庫縣 芦屋市立美術博物館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "聚焦浮世繪巨匠廣重與北斎的經典風景畫作品，展出精選木版畫珍品。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000001997.000002610.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000001997.000002610.html",
+      "source": "PR TIMES 新聞稿",
+      "id": "53b92792215b837e",
+      "discovered_at": "2026-12-13",
+      "archived": false
+    },
     {
       "topic": "日本歷史古文物・刀劍特展",
       "category": "art",

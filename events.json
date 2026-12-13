@@ -1,6 +1,40 @@
 {
-  "last_updated": "2026-12-13 08:00:17",
+  "last_updated": "2026-12-13 08:04:48",
   "events": [
+    {
+      "topic": "日本歷史古文物・刀劍特展",
+      "category": "art",
+      "title": "企画展「くらしから見る弥生と古墳」",
+      "status": "展覽進行中",
+      "dates": "2026/11/14～2027/02/14",
+      "venue": "日本國內指定博物館（依官網公告）",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "透過常民生活視角，展示彌生時代至古墳時代的歷史文物與考古最新成果。",
+      "official_url": "https://www.kojindani.jp/schedule/schedules/view/146",
+      "ticket_links": [],
+      "url": "https://www.kojindani.jp/schedule/schedules/view/146",
+      "source": "美術館・特展展訊 (古墳)",
+      "id": "8317c74157bd971d",
+      "discovered_at": "2026-12-13",
+      "archived": false
+    },
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "category": "exhibition",
+      "title": "TVアニメ「黄泉のツガイ」 POP UP SHOP バックショットver.",
+      "status": "展覽進行中",
+      "dates": "2026/12/11起（會期依各丸井分店公告）",
+      "venue": "東京都千代田區 有楽町マルイ 8F 等丸井百貨指定會場",
+      "ticket_tip": "自由入場或視人潮狀況實施整理券入場，憑エポス卡可享專屬特典。",
+      "summary": "以戰鬥時的「尤爾」等人背影為主題的電視動畫全新繪製插畫周邊商品快閃店。",
+      "official_url": "https://bushiroad-creative.com/topics/104429/",
+      "ticket_links": [],
+      "url": "https://bushiroad-creative.com/topics/104429/",
+      "source": "全網活動 / 官網 / 演出情報",
+      "id": "0dba40736417a101",
+      "discovered_at": "2026-12-13",
+      "archived": false
+    },
     {
       "topic": "佛像・妖怪・浮世繪特展",
       "category": "art",

@@ -53,10 +53,10 @@ def make_id(text):
 
 
 def normalize_title(title):
-    """去除裝飾前綴與標點符號，但保留「東京場/大阪場」等城市差異，避免不同城市巡展互相誤殺"""
+    """去除裝飾前綴與標點符號，但保留「【東京】/【大阪】」等城市場次標記，避免巡迴展不同城市互相誤殺"""
     t = re.sub(r"[（\(][^）\)]*[）\)]", "", str(title))
-    t = re.sub(r"(體驗型展覽|特別展|企画展)", "", t)
-    t = re.sub(r"[\s\-・×:：!！?？「」『』【】\[\]〜~～/／]", "", t)
+    t = re.sub(r"(體驗型展覽會|體驗型展覽|特別展|企画展)", "", t)
+    t = re.sub(r"[\s\-・×:：!！?？「」『』〜~～/／]", "", t)
     return t.lower()
 
 
@@ -265,7 +265,7 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
 
 
 def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, existing_events):
-    """針對單一追蹤主題獨立呼叫 Gemini 3.5，並跨所有主題比對歷史清單防止重複"""
+    """針對單一追蹤主題獨立呼叫 Gemini 3.5，強制標題帶入城市場次標記並跨主題防重複"""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not raw_items:
         return [], None
@@ -281,7 +281,8 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
     art_extra_rule = ""
     if topic_cat == "art":
         art_extra_rule = f"""
-   - **【美術館・博物館與藝文特展專屬規則】**：只要網頁是日本美術館、博物館或商業展廳的特別展、企画展與主題特展（包含《地獄に堕ちる展》東京場、佛像、妖怪、國寶、浮世繪、刀劍等），且展期尚未結束（晚於 {TODAY_STR}），請務必收錄並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。**不同城市的巡迴場次（例如大阪場與東京場）必須視為兩筆獨立活動分別輸出**。
+   - **【美術館・博物館與藝文特展專屬規則】**：只要網頁是日本美術館、博物館或商業展廳的特別展、企画展與主題特展（包含《地獄に堕ちる展》東京場、佛像、妖怪、國寶、浮世繪、刀劍等），且展期尚未結束（晚於 {TODAY_STR}），請務必收錄並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
+   - **【巡迴展跨城市獨立輸出】**：凡是巡迴展（如《地獄に堕ちる展》），標題結尾務必加上【大阪】或【東京】以區分場次，**絕對不可因為既有清單已有【大阪】就略過【東京】**！
    - **【嚴禁同城多媒體重複輸出】**：同一場展覽在同一個城市（例如大阪難波場），即使同時出現美術手帖、PR TIMES、地方情報網等 3 篇報導，**也只能合併輸出為 1 筆**！
         """
 
@@ -295,7 +296,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
 2. **嚴格比對全資料庫既有歷史清單（跨主題防重複）**：
    以下是資料庫中「已經收錄過」的活動清單：
    {json.dumps(existing_summary, ensure_ascii=False)}
-   若本次抓到的資料與上述既有清單是**同一場活動且同一城市/展期**，**請直接忽略不要輸出**！若為不同城市場次（如已收錄大阪場，本次出現東京場）則必須保留輸出。
+   若本次抓到的資料與上述既有清單是**同一場活動且同一城市/展期**，**請直接忽略不要輸出**！若為不同城市場次（例如既有清單只有大阪場，本次出現東京場）則必須保留輸出。
 3. **本批資料內部合併並分離「官網/情報頁」與「多平台購票網址」**：
    - 若同一場活動同時出現官方特設網站、Natalie 新聞、X 貼文，以及多個售票網（如 `eplus.jp`、`l-tike.com`、`t.pia.jp`、`livepocket.jp`、`asoview.com`），請合併為單一筆紀錄。
    - **`official_url`**：優先填入官方特設網站、新聞報導或官方 SNS 消息頁面網址。
@@ -308,7 +309,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
   {{
     "topic": "{topic_name}",
     "category": "{topic_cat}",
-    "title": "活動完整繁體中文名稱（可保留日文副標並標註城市場次）",
+    "title": "活動完整繁體中文名稱【所在都道府縣或城市名】（例如：體驗型展覽會「地獄に堕ちる展」【東京】）",
     "status": "展覽進行中 / 抽票中 / 即將開賣 / 出演決定 / 聯名企劃",
     "dates": "明確的活動展期或演出日期（例如 2026/12/29 或 2027/01/29～2027/03/28）",
     "venue": "都道府縣與具體場館名稱",
@@ -508,8 +509,7 @@ def main():
 
         pr_items = []
         if settings.get("enable_press", True):
-            # 完整輪詢最多 6 個別名搜 PR TIMES，確保排在後面的「地獄絵」也能搜到東京場新聞稿
-            for kw in search_kws[:6]:
+            for kw in search_kws[:7]:
                 items, err = fetch_prtimes(kw, t_name, cat)
                 if err:
                     warnings.append(err)
@@ -529,7 +529,7 @@ def main():
             if len(topic_fresh) >= max_per_topic:
                 break
 
-        for p_item in pr_items[:6]:
+        for p_item in pr_items[:8]:
             u = p_item.get("url", "").strip()
             if u and u not in existing_urls and u not in seen_urls:
                 seen_urls.add(u)

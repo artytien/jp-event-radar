@@ -1,6 +1,23 @@
 {
-  "last_updated": "2026-12-19 00:02:02",
+  "last_updated": "2026-12-19 23:19:40",
   "events": [
+    {
+      "topic": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "title": "特別展「国宝 三井寺のすべて」【東京】",
+      "status": "展覽進行中",
+      "dates": "2027年春季（詳細展期待官方公告）",
+      "venue": "東京都台東區 東京國立博物館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "為紀念智証大師諡號1100年，東京國立博物館將盛大舉辦三井寺國寶特展，匯聚珍貴佛教文物與佛像藝術。",
+      "official_url": "https://www.tnm.jp/modules/r_free_page/index.php?id=2777",
+      "ticket_links": [],
+      "url": "https://www.tnm.jp/modules/r_free_page/index.php?id=2777",
+      "source": "美術館・特展展訊 (仏像)",
+      "id": "9a917d589f3795d0",
+      "discovered_at": "2026-12-19",
+      "archived": false
+    },
     {
       "topic": "佛像・妖怪・浮世繪特展",
       "category": "art",

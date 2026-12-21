@@ -1,6 +1,45 @@
 {
-  "last_updated": "2026-12-20 23:30:41",
+  "last_updated": "2026-12-22 03:38:52",
   "events": [
+    {
+      "topic": "tuki.",
+      "category": "music",
+      "title": "CENTRAL MUSIC & ENTERTAINMENT FESTIVAL 2027【日本國內】",
+      "status": "出演決定",
+      "dates": "2027/04/03",
+      "venue": "日本國內指定場館（依官方公告）",
+      "ticket_tip": "詳細演出場館與售票日程請鎖定官方網站公告。",
+      "summary": "大型音樂節活動，確定於2027年4月3日參演，同場陣容包含几田莉良、tuki.、乃木坂46等知名歌手與團體。",
+      "official_url": "https://t.pia.jp/pia/event/event.do?eventCd=2628880",
+      "ticket_links": [
+        {
+          "label": "チケットぴあ (Ticket Pia)",
+          "url": "https://t.pia.jp/pia/event/event.do?eventCd=2628880"
+        }
+      ],
+      "url": "https://t.pia.jp/pia/event/event.do?eventCd=2628880",
+      "source": "日本售票網索引",
+      "id": "a037ec61bc473c97",
+      "discovered_at": "2026-12-22",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "category": "exhibition",
+      "title": "新作XRゲーム『EVANGELION: Δ CROSS REFLECTIONS』特別イベント【東京都千代田區】",
+      "status": "即將開賣",
+      "dates": "2027年1月16日開展",
+      "venue": "東京都秋葉原指定會場",
+      "ticket_tip": "建議關注 PR TIMES 官方新聞與後續官方售票公告以取得預售情報。",
+      "summary": "《新世紀福音戰士》全新沉浸式XR遊戲特別活動，將於2027年1月中旬在秋葉原盛大登場。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000000010.000154840.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000000010.000154840.html",
+      "source": "PR TIMES 新聞稿",
+      "id": "130724fae5f0d197",
+      "discovered_at": "2026-12-22",
+      "archived": false
+    },
     {
       "topic": "佛像・妖怪・浮世繪特展",
       "category": "art",

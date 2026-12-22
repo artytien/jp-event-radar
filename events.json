@@ -1,6 +1,23 @@
 {
-  "last_updated": "2026-12-22 03:38:52",
+  "last_updated": "2026-12-23 01:21:32",
   "events": [
+    {
+      "topic": "日本歷史古文物・刀劍特展",
+      "category": "art",
+      "title": "特別展「葬送のかたち -弥生墳墓と古墳-」【愛知】",
+      "status": "展覽進行中",
+      "dates": "2026/12/05～2027/01/24",
+      "venue": "愛知縣安城市 安祥文化のさと（安城市歴史博物館等）",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "聚焦日本古代弥生時代墳墓至古墳時代的喪葬形式與歷史文物，展現古代日本的埋葬文化。",
+      "official_url": "https://kofun.jp/newscat/eventexternal",
+      "ticket_links": [],
+      "url": "https://kofun.jp/newscat/eventexternal",
+      "source": "美術館・特展展訊 (古墳)",
+      "id": "ac60c239e43c8d8c",
+      "discovered_at": "2026-12-23",
+      "archived": false
+    },
     {
       "topic": "tuki.",
       "category": "music",

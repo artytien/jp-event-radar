@@ -5,6 +5,7 @@ import time
 import hashlib
 import smtplib
 import urllib.parse
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -35,6 +36,89 @@ ARTIST_KEYWORDS = [
     "コラボ", "チケット", "先行抽選", "公演", "共演", "ゲスト"
 ]
 
+# 高精度日文關鍵字＋排除詞矩陣（四大母題桶）
+TOPIC_BUCKETS = [
+    {
+        "key": "buddha_yokai_ukiyoe",
+        "name": "佛像・地獄・妖怪・浮世繪",
+        "category": "art",
+        "core": ["仏像", "地獄絵", "妖怪", "浮世絵"],
+        "long_tail": ["百鬼夜行", "異界", "怪異", "もののけ", "奇想", "水木しげる", "密教", "禅"],
+        "actions": ["特別展", "企画展", "展", "開催"],
+        "exclude": ["ガチャ", "カプセルトイ", "絵本"]
+    },
+    {
+        "key": "sword_sengoku",
+        "name": "刀劍・戰國・武具・神寶",
+        "category": "art",
+        "core": ["刀剣", "甲冑", "武具", "戦国時代"],
+        "long_tail": ["日本刀", "名刀", "武将", "書画", "宝物館", "神宝", "特別展"],
+        "actions": ["特別展", "企画展", "展", "開催"],
+        "exclude": ["刀剣乱舞", "コラボカフェ"]
+    },
+    {
+        "key": "ancient_archaeology",
+        "name": "古代史・考古・正倉院",
+        "category": "art",
+        "core": ["正倉院", "古墳", "土偶", "埴輪"],
+        "long_tail": ["はにわ", "縄文", "弥生", "飛鳥", "奈良時代", "古代", "発掘", "銅鏡", "国宝", "重要文化財"],
+        "actions": ["特別展", "企画展", "展", "開催"],
+        "exclude": ["体験教室", "ワークショップ", "夏休み"]
+    },
+    {
+        "key": "classic_ip_collab",
+        "name": "經典 IP・原畫・大型聯名",
+        "category": "exhibition",
+        "core": ["エヴァンゲリオン", "鋼の錬金術師", "攻殻機動隊", "ゴジラ", "CLAMP", "浦沢直樹"],
+        "long_tail": ["原画展", "展覧会", "記念展", "特別企画", "クールジャパン", "コラボ", "USJ"],
+        "actions": ["原画展", "展覧会", "記念展", "特別企画", "クールジャパン", "コラボ", "USJ"],
+        "exclude": ["中古", "買取", "メルカリ", "一番くじ"]
+    }
+]
+
+# 雙層資訊源架構：第一層（廣域全網層 RSS）
+WIDE_RSS_SOURCES = [
+    {"name": "美術手帖", "domain": "bijutsutecho.com", "rss_urls": ["https://bijutsutecho.com/feed"]},
+    {"name": "artscape", "domain": "artscape.jp", "rss_urls": ["https://artscape.jp/rss/index.xml"]}
+]
+
+# 雙層資訊源架構：第二層（重點直連層）
+DIRECT_MUSEUM_SOURCES = [
+    {"name": "東京国立博物館", "domain": "tnm.jp", "rss_urls": ["https://www.tnm.jp/modules/r_free_page/index.php?id=144&format=rss", "https://www.tnm.jp/rss.xml"]},
+    {"name": "京都国立博物館", "domain": "kyohaku.go.jp", "rss_urls": ["https://www.kyohaku.go.jp/jp/rss.xml"]},
+    {"name": "奈良国立博物館", "domain": "narahaku.go.jp", "rss_urls": ["https://www.narahaku.go.jp/rss.xml"]},
+    {"name": "九州国立博物館", "domain": "kyuhaku.jp", "rss_urls": ["https://www.kyuhaku.jp/rss.xml"]},
+    {"name": "熊本県立美術館", "domain": "pref.kumamoto.jp/site/museum", "rss_urls": []},
+    {"name": "熊本市現代美術館", "domain": "camk.jp", "rss_urls": []},
+    {"name": "島根県立古代出雲歴史博物館", "domain": "izm.ed.jp", "rss_urls": []},
+    {"name": "宗像大社神宝館", "domain": "munakata-taisha.or.jp", "rss_urls": []}
+]
+
+# 雙軸自動貼標規則（與前端 index.html 保持一致）
+AUTO_TAG_RULES = {
+    "axis_a": {
+        "國寶・重文": ["国宝", "重要文化財", "正倉院", "国宝展"],
+        "大師・原畫展": ["原画展", "大展覧会", "記念展", "CLAMP", "浦沢直樹", "荒川弘"],
+        "大型聯名": ["クールジャパン", "USJ", "アトラクション", "コラボ", "特別企画"]
+    },
+    "axis_b": {
+        "佛像・密教": ["仏像", "密教", "禅", "寺", "浄土", "阿修羅", "明王"],
+        "妖怪・地獄": ["妖怪", "地獄", "百鬼夜行", "異界", "怪異", "もののけ", "水木しげる"],
+        "刀劍・戰國": ["刀剣", "日本刀", "甲冑", "武具", "戦国", "武将", "名刀"],
+        "古代・考古": ["古墳", "土偶", "埴輪", "はにわ", "縄文", "弥生", "飛鳥", "銅鐸", "神宝", "宝物館"],
+        "浮世繪": ["浮世絵", "北斎", "広重", "国芳", "写楽", "錦絵"],
+        "經典IP": ["ゴジラ", "エヴァンゲリオン", "鋼の錬金術師", "黄泉のツガイ", "攻殻機動隊"]
+    }
+}
+
+
+def compute_dual_axis_tags(title, summary):
+    """依雙軸規則對標題與摘要自動貼標（支援多標籤）"""
+    text = f"{title or ''} {summary or ''}"
+    axis_a = [tag for tag, kws in AUTO_TAG_RULES["axis_a"].items() if any(k in text for k in kws)]
+    axis_b = [tag for tag, kws in AUTO_TAG_RULES["axis_b"].items() if any(k in text for k in kws)]
+    return axis_a, axis_b
+
 
 def load_json(path, default):
     if os.path.exists(path):
@@ -53,7 +137,7 @@ def make_id(text):
 
 
 def normalize_title(title):
-    """去除裝飾前綴與標點符號，但保留「【東京】/【大阪】」等城市場次標記，避免巡迴展不同城市互相誤殺"""
+    """去除裝飾前綴與標點符號，但保留「【東京】/【大阪】」等城市場次標記"""
     t = re.sub(r"[（\(][^）\)]*[）\)]", "", str(title))
     t = re.sub(r"(體驗型展覽會|體驗型展覽|特別展|企画展)", "", t)
     t = re.sub(r"[\s\-・×:：!！?？「」『』〜~～/／]", "", t)
@@ -61,7 +145,7 @@ def normalize_title(title):
 
 
 def make_date_city_key(dates, venue):
-    """跨主題建立「純數字展期 + 都道府縣」指紋（不同城市或不同展期不會互相阻擋）"""
+    """跨主題建立「純數字展期 + 都道府縣」指紋"""
     clean_d = re.sub(r"[（\(][^）\)]*[）\)]", "", str(dates or ""))
     digits = "".join(re.findall(r"\d+", clean_d))
     if len(digits) < 6:
@@ -73,9 +157,91 @@ def make_date_city_key(dates, venue):
     return f"{digits}|{pref}"
 
 
-def fetch_prtimes(keyword, topic_name, category):
-    """抓取日本 PR TIMES 新聞稿站內搜尋結果"""
+def find_matching_bucket(topic_name, aliases):
+    """判斷使用者追蹤主題是否對應四大母題桶"""
+    combined = f"{topic_name} {' '.join(aliases or [])}"
+    for b in TOPIC_BUCKETS:
+        if any(k in combined for k in b["core"]):
+            return b
+    return None
+
+
+def _fetch_sources_group(sources, layer_label, interest_kws, api_key):
+    """執行單一層級的 RSS 抓取與 Serper site: 備援"""
     results = []
+    for src in sources:
+        rss_hit = 0
+        for rss_url in src.get("rss_urls", []):
+            try:
+                resp = requests.get(rss_url, headers=HEADERS, timeout=12)
+                if resp.status_code != 200:
+                    continue
+                root = ET.fromstring(resp.content)
+                for item in root.findall(".//item")[:18]:
+                    title = (item.findtext("title") or "").strip()
+                    link = (item.findtext("link") or "").strip()
+                    desc = BeautifulSoup(item.findtext("description") or "", "html.parser").get_text(" ", strip=True)
+                    if not title or not link:
+                        continue
+                    if any(k in f"{title} {desc}" for k in interest_kws):
+                        results.append({
+                            "topic": layer_label,
+                            "topic_category": "art",
+                            "priority": 1,
+                            "source": f"{layer_label} RSS ({src['name']})",
+                            "title": title,
+                            "url": link,
+                            "snippet": desc[:300]
+                        })
+                        rss_hit += 1
+            except Exception:
+                continue
+
+        if rss_hit == 0 and api_key:
+            try:
+                q = f'site:{src["domain"]} (特別展 OR 企画展 OR 展示) (2026 OR 2027 OR 令和8 OR 令和9)'
+                resp = requests.post(
+                    "https://google.serper.dev/search",
+                    headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
+                    json={"q": q, "gl": "jp", "hl": "ja", "num": 4, "tbs": "qdr:m6"},
+                    timeout=12
+                )
+                if resp.status_code == 200:
+                    for item in resp.json().get("organic", []):
+                        results.append({
+                            "topic": layer_label,
+                            "topic_category": "art",
+                            "priority": 1,
+                            "source": f"{layer_label} ({src['name']})",
+                            "title": item.get("title", ""),
+                            "url": item.get("link", ""),
+                            "snippet": item.get("snippet", "")
+                        })
+            except Exception:
+                continue
+    return results
+
+
+def fetch_dual_layer_sources(settings):
+    """執行雙層資訊源架構：廣域全網層（美術手帖/artscape）＋ 重點直連層（四大國博與指定館舍）"""
+    if not settings.get("enable_museum", True):
+        return [], None
+
+    api_key = os.environ.get("SERPER_API_KEY", "").strip()
+    all_interest_kws = []
+    for b in TOPIC_BUCKETS:
+        all_interest_kws.extend(b["core"])
+    all_interest_kws.extend(["国宝", "重要文化財", "刀剣", "仏像", "妖怪", "正倉院", "浮世絵", "特別展"])
+
+    wide_results = _fetch_sources_group(WIDE_RSS_SOURCES, "廣域展訊・藝文媒體", all_interest_kws, api_key)
+    direct_results = _fetch_sources_group(DIRECT_MUSEUM_SOURCES, "重點直連博物館", all_interest_kws, api_key)
+    return direct_results + wide_results, None
+
+
+def fetch_prtimes(keyword, topic_name, category, exclude_words=None):
+    """抓取日本 PR TIMES 新聞稿站內搜尋結果，並過濾負向排除詞"""
+    results = []
+    excludes = exclude_words or []
     encoded = urllib.parse.quote(keyword)
     url = f"https://prtimes.jp/main/action.php?run=html&page=searchkey&search_word={encoded}"
     try:
@@ -83,15 +249,17 @@ def fetch_prtimes(keyword, topic_name, category):
         if resp.status_code != 200:
             return results, f"PR TIMES HTTP {resp.status_code}"
         soup = BeautifulSoup(resp.text, "html.parser")
-        for article in soup.select("article")[:3]:
+        for article in soup.select("article")[:4]:
             link_tag = article.find("a", href=True)
             title_tag = article.find(["h2", "h3"])
             if not link_tag or not title_tag:
                 continue
+            title = title_tag.get_text(strip=True)
+            if any(ex in title for ex in excludes):
+                continue
             href = link_tag["href"]
             if href.startswith("/"):
                 href = "https://prtimes.jp" + href
-            title = title_tag.get_text(strip=True)
             time_tag = article.find("time")
             pub_date = time_tag.get_text(strip=True) if time_tag else ""
             results.append({
@@ -109,14 +277,13 @@ def fetch_prtimes(keyword, topic_name, category):
 
 
 def fetch_serper_search(topic, settings):
-    """使用 Serper API 搜尋特設網站、主題樂園聯動、多平台售票網、音樂祭與日本美術館資料庫"""
+    """使用 Serper API 結合高精度關鍵字＋排除詞矩陣進行全網搜尋"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
 
     raw_aliases = topic.get("aliases", [])
-    if not raw_aliases:
-        return [], None
+    bucket = find_matching_bucket(topic.get("name", ""), raw_aliases)
 
     expanded_aliases = []
     for a in raw_aliases:
@@ -126,13 +293,27 @@ def fetch_serper_search(topic, settings):
         if stripped and stripped not in expanded_aliases:
             expanded_aliases.append(stripped)
 
-    aliases_expr = " OR ".join([f'"{a}"' for a in expanded_aliases[:8]])
+    if bucket:
+        for k in bucket["core"] + bucket["long_tail"][:4]:
+            if k not in expanded_aliases:
+                expanded_aliases.append(k)
+
+    if not expanded_aliases:
+        return [], None
+
     cat = topic.get("category", "exhibition")
     is_exhibition_type = cat in ("exhibition", "art")
-    act_words = EXHIBITION_KEYWORDS[:10] if is_exhibition_type else ARTIST_KEYWORDS[:10]
+    act_words = (bucket["actions"] if bucket else EXHIBITION_KEYWORDS[:10]) if is_exhibition_type else ARTIST_KEYWORDS[:10]
     act_expr = " OR ".join(act_words)
-    excludes = " ".join([f'-"{ex}"' for ex in topic.get("exclude", [])])
 
+    merged_excludes = list(topic.get("exclude", []))
+    if bucket:
+        for ex in bucket["exclude"]:
+            if ex not in merged_excludes:
+                merged_excludes.append(ex)
+    excludes = " ".join([f'-"{ex}"' for ex in merged_excludes])
+
+    aliases_expr = " OR ".join([f'"{a}"' for a in expanded_aliases[:10]])
     search_window = "qdr:m3"
     query_tasks = []
 
@@ -140,7 +321,7 @@ def fetch_serper_search(topic, settings):
         for single_kw in expanded_aliases[:8]:
             query_tasks.append((
                 f"美術館・特展展訊 ({single_kw})",
-                f'"{single_kw}" (美術館 OR 博物館 OR 特別展 OR 企画展 OR 開催) (2026 OR 2027 OR 令和8 OR 令和9) {excludes}',
+                f'"{single_kw}" ({act_expr} OR 美術館 OR 博物館) (2026 OR 2027 OR 令和8 OR 令和9) {excludes}',
                 "qdr:m6",
                 1
             ))
@@ -265,7 +446,7 @@ def fetch_apify_x_accounts(x_accounts, topic_name, category):
 
 
 def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, existing_events):
-    """針對單一追蹤主題獨立呼叫 Gemini 3.5，強制標題帶入城市場次標記並跨主題防重複"""
+    """針對單一主題獨立呼叫 Gemini 3.5，輸出標準化 venue 欄位並分離官網與多平台購票網址"""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or not raw_items:
         return [], None
@@ -282,8 +463,8 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
     if topic_cat == "art":
         art_extra_rule = f"""
    - **【美術館・博物館與藝文特展專屬規則】**：只要網頁是日本美術館、博物館或商業展廳的特別展、企画展與主題特展（包含《地獄に堕ちる展》東京場、佛像、妖怪、國寶、浮世繪、刀劍等），且展期尚未結束（晚於 {TODAY_STR}），請務必收錄並在 `ticket_tip` 填寫「✅ 美術館現場購票 / 依官網預約資訊」。
-   - **【巡迴展跨城市獨立輸出】**：凡是巡迴展（如《地獄に堕ちる展》），標題結尾務必加上【大阪】或【東京】以區分場次，**絕對不可因為既有清單已有【大阪】就略過【東京】**！
-   - **【嚴禁同城多媒體重複輸出】**：同一場展覽在同一個城市（例如大阪難波場），即使同時出現美術手帖、PR TIMES、地方情報網等 3 篇報導，**也只能合併輸出為 1 筆**！
+   - **【巡迴展跨城市獨立輸出】**：凡是巡迴展，標題結尾務必加上【大阪】或【東京】等城市標記以區分場次，不可因已有【大阪】就略過【東京】。
+   - **【嚴禁同城多媒體重複輸出】**：同一場展覽在同一個城市，即使同時出現多家媒體報導，**也只能合併輸出為 1 筆**！
         """
 
     prompt = f"""
@@ -292,35 +473,35 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
 任務要求：
 1. **嚴格過濾已結束的舊活動（極重要）**：
    - 今天是 **{TODAY_STR}**。凡是展期結束日或演出日期早於 {TODAY_STR} 的活動，**一律直接丟棄**！
-   - **嚴禁臆測「近期開催」**：如果搜尋摘要中**完全沒有提到任何具體年份、月份或季節**（例如「2026年12月」、「2027年春」），極可能是已結束的過期售票殘留頁面，**請直接忽略不要輸出**！
-2. **嚴格比對全資料庫既有歷史清單（跨主題防重複）**：
-   以下是資料庫中「已經收錄過」的活動清單：
+   - 若搜尋摘要中完全沒有提到任何具體年份、月份或季節，極可能是過期頁面，請直接忽略。
+2. **嚴格比對既有歷史清單（跨主題防重複）**：
    {json.dumps(existing_summary, ensure_ascii=False)}
-   若本次抓到的資料與上述既有清單是**同一場活動且同一城市/展期**，**請直接忽略不要輸出**！若為不同城市場次（例如既有清單只有大阪場，本次出現東京場）則必須保留輸出。
-3. **本批資料內部合併並分離「官網/情報頁」與「多平台購票網址」**：
-   - 若同一場活動同時出現官方特設網站、Natalie 新聞、X 貼文，以及多個售票網（如 `eplus.jp`、`l-tike.com`、`t.pia.jp`、`livepocket.jp`、`asoview.com`），請合併為單一筆紀錄。
-   - **`official_url`**：優先填入官方特設網站、新聞報導或官方 SNS 消息頁面網址。
-   - **`ticket_links`**：把該活動所有抓到的售票網站網址整理成陣列（例如 `[{{"label": "e+ (イープラス)", "url": "https://eplus.jp/..."}}, {{"label": "Lawson Ticket", "url": "https://l-tike.com/..."}}]`）。若原始資料中沒有獨立售票網址，請回傳空陣列 `[]`。
-4. **保留所有未結束的真實活動與展覽**：{art_extra_rule}
-   - 包含演唱會、音樂祭出演（如 COUNTDOWN JAPAN 26/27 等）、主題樂園聯動設施（如 USJ 環球影城 2027 年春活動等）、動漫特展、快閃店與美術館特展。
-5. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次，請在地點欄位清楚標註都道府縣與場館名稱。
-6. **全程使用台灣繁體中文**輸出 JSON 陣列（若無符合條件的新活動，請回傳空陣列 `[]`）：
+   若本次抓到的資料與既有清單是**同一場活動且同一城市/展期**，請直接忽略；若為不同城市場次則保留輸出。
+3. **分離「官網/情報頁」與「多平台購票網址」**：
+   - `official_url`：優先填入官方特設網站、博物館展訊頁、新聞或 SNS 消息頁面網址。
+   - `ticket_links`：將抓到的所有售票網網址整理成陣列（如 `[{{"label": "e+ (イープラス)", "url": "..."}}]`），無則回傳 `[]`。
+4. **標準化 `venue` 欄位（預留串接日本飯店搜尋器）**：
+   - 請在 `venue` 填入清楚的「都道府縣＋場館正式名稱」（例如：`東京都 幕張メッセ`、`東京都 東京国立博物館`、`福岡県 九州国立博物館`）。
+5. **保留所有未結束的真實活動與展覽**：{art_extra_rule}
+   - 包含演唱會、音樂祭出演（如 COUNTDOWN JAPAN 26/27 等）、主題樂園聯動設施（如 USJ 環球影城等）、動漫特展與美術館特展。
+6. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次。
+7. **全程使用台灣繁體中文**輸出 JSON 陣列（無新活動則回傳 `[]`）：
 [
   {{
     "topic": "{topic_name}",
     "category": "{topic_cat}",
-    "title": "活動完整繁體中文名稱【所在都道府縣或城市名】（例如：體驗型展覽會「地獄に堕ちる展」【東京】）",
+    "title": "活動完整繁體中文名稱【所在城市名】",
     "status": "展覽進行中 / 抽票中 / 即將開賣 / 出演決定 / 聯名企劃",
     "dates": "明確的活動展期或演出日期（例如 2026/12/29 或 2027/01/29～2027/03/28）",
-    "venue": "都道府縣與具體場館名稱",
+    "venue": "都道府縣 場館正式名稱",
     "ticket_tip": "購票方式與海外購票難度提示",
     "summary": "60字以內精簡重點（包含展品亮點、特別場次或抽選截止日）",
     "official_url": "官方特設網站、新聞或 SNS 消息頁面網址",
     "ticket_links": [
-      {{"label": "售票平台名稱（如 e+ / Lawson / Pia）", "url": "對應購票網址"}}
+      {{"label": "售票平台名稱", "url": "對應購票網址"}}
     ],
-    "url": "主要代表網址（與 official_url 相同，若無則填第一個購票網址）",
-    "source": "情報來源（如：官方網站 + Lawson Ticket）"
+    "url": "主要代表網址（與 official_url 相同）",
+    "source": "情報來源"
   }}
 ]
 
@@ -380,18 +561,19 @@ def send_email_report(recipient, events, warnings):
             f'<a href="{tl.get("url", "#")}" style="display:inline-block;background:#059669;color:#ffffff;text-decoration:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold;margin-right:6px;margin-top:6px;">🎫 {tl.get("label", "前往購票")} ➔</a>'
             for tl in t_links if tl.get("url")
         ])
+        tags_str = " ".join([f"#{t}" for t in (ev.get("tags_axis_a", []) + ev.get("tags_axis_b", []))])
 
         cards_html += f"""
         <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:16px;margin-bottom:14px;">
             <div style="font-size:12px;color:#38bdf8;font-weight:bold;margin-bottom:4px;">
-                [{ev.get('topic', '')}] ・ {ev.get('status', '')} ・ 來源：{ev.get('source', '')}
+                [{ev.get('topic', '')}] ・ {ev.get('status', '')} ・ {tags_str}
             </div>
             <div style="font-size:17px;font-weight:bold;color:#f8fafc;margin-bottom:8px;">
                 {ev.get('title', '')}
             </div>
             <div style="font-size:13px;color:#cbd5e1;line-height:1.6;">
                 📅 <strong>時間：</strong>{ev.get('dates', '未定')}<br>
-                📍 <strong>地點：</strong>{ev.get('venue', '未定')}<br>
+                📍 <strong>場館：</strong>{ev.get('venue', '未定')}<br>
                 🎫 <strong>購票：</strong>{ev.get('ticket_tip', '')}<br>
                 📝 <strong>重點：</strong>{ev.get('summary', '')}
             </div>
@@ -486,6 +668,29 @@ def main():
     warnings = []
     all_curated_events = []
 
+    # 1. 執行雙層資訊源架構（重點直連層 ＋ 廣域 RSS 層）
+    dual_items, dual_err = fetch_dual_layer_sources(settings)
+    if dual_err:
+        warnings.append(dual_err)
+    dual_fresh = []
+    for item in dual_items:
+        u = item.get("url", "").strip()
+        if not u or u in existing_urls or u in seen_urls:
+            continue
+        seen_urls.add(u)
+        dual_fresh.append(item)
+    if dual_fresh:
+        print(f"[雙層資訊源] 取得 {len(dual_fresh)} 筆新展訊準備分析。")
+        curated_dl, dl_ai_warn = summarize_topic_with_gemini(
+            "重點直連・廣域展訊", "art", dual_fresh[:28], regions, existing_events
+        )
+        if dl_ai_warn:
+            warnings.append(dl_ai_warn)
+        existing_events = curated_dl + existing_events
+        all_curated_events.extend(curated_dl)
+        time.sleep(2)
+
+    # 2. 依序掃描 config.json 內各追蹤主題
     for topic in config.get("topics", []):
         if not topic.get("enabled", True):
             continue
@@ -493,6 +698,8 @@ def main():
         t_name = topic.get("name", "未命名主題")
         cat = topic.get("category", "exhibition")
         aliases = topic.get("aliases", [])
+        bucket = find_matching_bucket(t_name, aliases)
+        exclude_words = list(topic.get("exclude", [])) + (bucket["exclude"] if bucket else [])
         search_kws = aliases[:8] if aliases else [t_name]
         topic_items = []
 
@@ -510,7 +717,7 @@ def main():
         pr_items = []
         if settings.get("enable_press", True):
             for kw in search_kws[:7]:
-                items, err = fetch_prtimes(kw, t_name, cat)
+                items, err = fetch_prtimes(kw, t_name, cat, exclude_words)
                 if err:
                     warnings.append(err)
                 pr_items.extend(items)
@@ -548,9 +755,10 @@ def main():
     for ev in all_curated_events:
         main_url = ev.get("official_url") or ev.get("url") or ""
         ev["url"] = main_url
+        ev["venue"] = str(ev.get("venue") or "").strip()
         ev_id = make_id(ev.get("title", "") + main_url)
         norm_t = normalize_title(ev.get("title", ""))
-        dc_key = make_date_city_key(ev.get("dates", ""), ev.get("venue", ""))
+        dc_key = make_date_city_key(ev.get("dates", ""), ev["venue"])
 
         if (
             ev_id in existing_ids
@@ -564,6 +772,10 @@ def main():
             existing_norm_titles.add(norm_t)
         if dc_key:
             existing_date_cities.add(dc_key)
+
+        axis_a, axis_b = compute_dual_axis_tags(ev.get("title", ""), ev.get("summary", ""))
+        ev["tags_axis_a"] = axis_a
+        ev["tags_axis_b"] = axis_b
         ev["id"] = ev_id
         ev["discovered_at"] = TODAY_STR
         ev["archived"] = False

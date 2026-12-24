@@ -1,6 +1,48 @@
 {
-  "last_updated": "2026-12-24 20:00:56",
+  "last_updated": "2026-12-25 00:58:55",
   "events": [
+    {
+      "topic": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "title": "YOKAI EXPO 2027【香川縣】",
+      "status": "即將開展",
+      "dates": "2027/02/21",
+      "venue": "香川縣土庄町 土庄町総合会館",
+      "ticket_tip": "✅ 依官方公告及現場售票資訊",
+      "summary": "繼妖怪萬博後的第三屆妖怪文化盛會，同場展出「今年的妖怪2026」得獎作品。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000000321.000005189.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000000321.000005189.html",
+      "source": "美術館・特展展訊 (妖怪)",
+      "tags_axis_a": [],
+      "tags_axis_b": [
+        "妖怪・地獄"
+      ],
+      "id": "d52d7386973f1ee6",
+      "discovered_at": "2026-12-25",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "category": "exhibition",
+      "title": "エヴァ30周年記念展「ALL OF EVANGELION」大阪会場【大阪府枚方市】",
+      "status": "展覽進行中",
+      "dates": "2025年10月18日起（展期進行中）",
+      "venue": "大阪府枚方市 ひらかたパーク",
+      "ticket_tip": "可於現場或官方指定通路購買，海外旅客建議事先於官網確認票務詳情。",
+      "summary": "歡慶TV放映30周年，展出從TV系列到新劇場版4部作的大量初公開貴重原畫與設定資料。",
+      "official_url": "https://ao-eva.exhibit.jp/",
+      "ticket_links": [],
+      "url": "https://ao-eva.exhibit.jp/",
+      "source": "官方與樂園特設網站",
+      "tags_axis_a": [
+        "大師・原畫展"
+      ],
+      "tags_axis_b": [],
+      "id": "aebea4988e84aefc",
+      "discovered_at": "2026-12-25",
+      "archived": false
+    },
     {
       "topic": "重點直連・廣域展訊",
       "category": "art",

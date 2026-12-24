@@ -14,7 +14,6 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --primary: #6366f1;
-      --primary-hover: #4f46e5;
       --success: #10b981;
       --warning: #f59e0b;
       --danger: #ef4444;
@@ -29,17 +28,10 @@
       line-height: 1.5;
     }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--card-border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
@@ -75,27 +67,16 @@
     .tab-panel.active { display: block; }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
     }
-    .card.editing-mode {
-      border-color: var(--warning);
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
-    }
-    .card-header {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 16px; font-weight: 700; margin-bottom: 8px;
-    }
+    .card.editing-mode { border-color: var(--warning); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
     .card-header-left { display: flex; align-items: center; gap: 8px; }
     .pill-bar { width: 4px; height: 18px; border-radius: 4px; background: var(--accent); }
     .desc { font-size: 13px; color: var(--muted); margin: 0 0 14px 0; }
 
-    .banner {
-      padding: 11px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none;
-    }
+    .banner { padding: 11px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none; }
     .banner.show { display: block; }
     .banner.info { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
     .banner.error { background: rgba(127, 29, 29, 0.5); border: 1px solid var(--danger); color: #fecaca; }
@@ -113,77 +94,52 @@
     .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn-row .btn { flex: 1; min-width: 120px; }
 
-    /* 篩選列與統計 */
-    .filter-bar { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+    .filter-label { font-size: 11px; color: var(--muted); font-weight: 600; margin: 2px 0 4px 2px; }
+    .filter-bar { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; scrollbar-width: none; }
     .filter-bar::-webkit-scrollbar { display: none; }
     .chip {
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
       background: var(--card); border: 1px solid var(--card-border); color: var(--muted);
       white-space: nowrap; cursor: pointer;
     }
     .chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
     .chip.cat-active { background: rgba(99, 102, 241, 0.22); border-color: #818cf8; color: #c7d2fe; }
+    .chip.axis-a-active { background: rgba(245, 158, 11, 0.2); border-color: var(--warning); color: #fde68a; }
+    .chip.axis-b-active { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: #a7f3d0; }
 
-    /* 活動情報卡片 */
-    .event-card {
-      background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 14px; padding: 15px; margin-bottom: 12px;
-    }
+    .event-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 15px; margin-bottom: 12px; }
     .event-card.archived { opacity: 0.55; }
-    .ev-meta {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 6px; gap: 8px;
-    }
-    .ev-badge {
-      background: rgba(99, 102, 241, 0.2); color: #c7d2fe;
-      padding: 2px 8px; border-radius: 6px; font-size: 11px; white-space: nowrap;
-    }
-    .ev-cat-tag {
-      background: rgba(16, 185, 129, 0.15); color: #6ee7b7;
-      padding: 2px 7px; border-radius: 6px; font-size: 11px; white-space: nowrap;
-    }
-    .ev-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #f8fafc; }
+    .ev-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 6px; gap: 8px; }
+    .ev-badge { background: rgba(99, 102, 241, 0.2); color: #c7d2fe; padding: 2px 8px; border-radius: 6px; font-size: 11px; white-space: nowrap; }
+    .ev-cat-tag { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; padding: 2px 7px; border-radius: 6px; font-size: 11px; white-space: nowrap; }
+    .ev-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: #f8fafc; }
+    .ev-tags-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .ev-tag-a { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); padding: 1px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+    .ev-tag-b { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.32); padding: 1px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; }
     .ev-info { font-size: 13px; color: #cbd5e1; line-height: 1.65; }
     .ev-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .ev-actions a { text-decoration: none; flex: 1; min-width: 140px; }
     .ev-tickets-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .ev-tickets-row a { text-decoration: none; flex: 1; min-width: 120px; }
 
-    /* 追蹤主題卡片 */
-    .topic-item {
-      background: var(--input-bg); border: 1px solid var(--card-border);
-      border-radius: 12px; padding: 12px; margin-bottom: 10px;
-    }
+    .topic-item { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .topic-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .topic-name { font-weight: 700; font-size: 15px; }
     .topic-cat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .tag {
-      display: inline-block; background: #1e293b; color: #cbd5e1;
-      font-size: 11px; padding: 2px 8px; border-radius: 6px; margin: 2px 4px 2px 0;
-    }
+    .tag { display: inline-block; background: #1e293b; color: #cbd5e1; font-size: 11px; padding: 2px 8px; border-radius: 6px; margin: 2px 4px 2px 0; }
 
-    /* 地區勾選 */
     .region-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .region-opt {
-      background: var(--input-bg); border: 1px solid var(--card-border);
-      border-radius: 8px; padding: 9px 6px; font-size: 13px; text-align: center; cursor: pointer;
-    }
+    .region-opt { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 9px 6px; font-size: 13px; text-align: center; cursor: pointer; }
     .region-opt small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
     .region-opt.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); color: var(--accent); font-weight: 600; }
     .region-opt.selected small { color: #bae6fd; }
 
-    pre {
-      background: var(--input-bg); border: 1px solid var(--card-border);
-      border-radius: 10px; padding: 12px; font-size: 12px; color: #cbd5e1;
-      overflow-x: auto; max-height: 220px; margin: 10px 0 0 0;
-    }
+    pre { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px; font-size: 12px; color: #cbd5e1; overflow-x: auto; max-height: 220px; margin: 10px 0 0 0; }
 
-    /* 底部導覽列 */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--card-border);
-      display: flex; height: 64px;
+      border-top: 1px solid var(--card-border); display: flex; height: 64px;
     }
     .nav-btn {
       flex: 1; background: none; border: none; color: var(--muted);
@@ -220,19 +176,36 @@
       <button class="btn btn-secondary btn-sm" onclick="syncFromGitHub(true)">🔄 重新整理</button>
     </div>
 
-    <!-- 第一排：狀態篩選 -->
     <div class="filter-bar" id="statusFilterBar">
       <div class="chip active" onclick="setStatusFilter('ALL', this)">全部狀態</div>
       <div class="chip" onclick="setStatusFilter('ACTIVE', this)">未封存</div>
       <div class="chip" onclick="setStatusFilter('ARCHIVED', this)">已封存</div>
     </div>
 
-    <!-- 第二排：情報類別篩選 -->
     <div class="filter-bar" id="catFilterBar">
       <div class="chip cat-active" onclick="setCatFilter('ALL', this)">全部類別</div>
       <div class="chip" onclick="setCatFilter('exhibition', this)">🎨 展覽・快閃</div>
       <div class="chip" onclick="setCatFilter('music', this)">🎤 演唱會・音樂祭</div>
       <div class="chip" onclick="setCatFilter('art', this)">🏛️ 美術館・特展</div>
+    </div>
+
+    <div class="filter-label">軸線 A：展演等級／型態</div>
+    <div class="filter-bar" id="axisAFilterBar">
+      <div class="chip axis-a-active" onclick="setAxisAFilter('ALL', this)">全部型態</div>
+      <div class="chip" onclick="setAxisAFilter('國寶・重文', this)">#國寶・重文</div>
+      <div class="chip" onclick="setAxisAFilter('大師・原畫展', this)">#大師・原畫展</div>
+      <div class="chip" onclick="setAxisAFilter('大型聯名', this)">#大型聯名</div>
+    </div>
+
+    <div class="filter-label">軸線 B：內容主題</div>
+    <div class="filter-bar" id="axisBFilterBar">
+      <div class="chip axis-b-active" onclick="setAxisBFilter('ALL', this)">全部主題</div>
+      <div class="chip" onclick="setAxisBFilter('佛像・密教', this)">#佛像・密教</div>
+      <div class="chip" onclick="setAxisBFilter('妖怪・地獄', this)">#妖怪・地獄</div>
+      <div class="chip" onclick="setAxisBFilter('刀劍・戰國', this)">#刀劍・戰國</div>
+      <div class="chip" onclick="setAxisBFilter('古代・考古', this)">#古代・考古</div>
+      <div class="chip" onclick="setAxisBFilter('浮世繪', this)">#浮世繪</div>
+      <div class="chip" onclick="setAxisBFilter('經典IP', this)">#經典IP</div>
     </div>
 
     <div id="eventsContainer"></div>
@@ -383,17 +356,31 @@
     art: "🏛️ 美術館・特展"
   };
 
+  // 前端雙軸自動貼標規則表（命中標題或摘要任一詞即貼標，支援多標籤）
+  const AUTO_TAG_RULES = {
+    axisA: {
+      "國寶・重文": ["国宝", "重要文化財", "正倉院", "国宝展"],
+      "大師・原畫展": ["原画展", "大展覧会", "記念展", "CLAMP", "浦沢直樹", "荒川弘"],
+      "大型聯名": ["クールジャパン", "USJ", "アトラクション", "コラボ", "特別企画"]
+    },
+    axisB: {
+      "佛像・密教": ["仏像", "密教", "禅", "寺", "浄土", "阿修羅", "明王"],
+      "妖怪・地獄": ["妖怪", "地獄", "百鬼夜行", "異界", "怪異", "もののけ", "水木しげる"],
+      "刀劍・戰國": ["刀剣", "日本刀", "甲冑", "武具", "戦国", "武将", "名刀"],
+      "古代・考古": ["古墳", "土偶", "埴輪", "はにわ", "縄文", "弥生", "飛鳥", "銅鐸", "神宝", "宝物館"],
+      "浮世繪": ["浮世絵", "北斎", "広重", "国芳", "写楽", "錦絵"],
+      "經典IP": ["ゴジラ", "エヴァンゲリオン", "鋼の錬金術師", "黄泉のツガイ", "攻殻機動隊"]
+    }
+  };
+
   const BUILTIN_ALIASES = {
     "哥吉拉": ["ゴジラ", "GODZILLA"],
     "新世紀福音戰士": ["エヴァンゲリオン", "EVANGELION", "エヴァ"],
     "鋼之鍊金術師": ["鋼の錬金術師", "FULLMETAL ALCHEMIST", "ハガレン"],
     "黃泉使者": ["黄泉のツガイ", "Yomi no Tsugai"],
-    "黑暗集會": ["ダークギャザリング", "Dark Gathering"],
     "tuki.": ["tuki.", "晩餐歌"],
-    "吉伊卡哇": ["ちいかわ", "CHIIKAWA"],
-    "進擊的巨人": ["進撃の巨人", "Attack on Titan"],
-    "咒術迴戰": ["呪術廻戦", "Jujutsu Kaisen"],
-    "葬送的芙莉蓮": ["葬送のフリーレン", "Frieren"]
+    "CLAMP": ["CLAMP", "CLAMP展"],
+    "浦沢直樹": ["浦沢直樹", "原画展"]
   };
 
   const DEFAULT_CONFIG = {
@@ -405,17 +392,7 @@
       enable_ticket_search: true,
       enable_sns: true
     },
-    topics: [
-      {
-        id: "topic-default-1",
-        name: "鋼之鍊金術師",
-        category: "exhibition",
-        aliases: ["鋼の錬金術師", "鋼之鍊金術師"],
-        x_accounts: [],
-        exclude: ["フィギュア"],
-        enabled: true
-      }
-    ]
+    topics: []
   };
 
   let state = {
@@ -428,12 +405,26 @@
     lastUpdated: "",
     statusFilter: "ALL",
     catFilter: "ALL",
+    axisAFilter: "ALL",
+    axisBFilter: "ALL",
     editingTopicIndex: null
   };
 
-  function cleanToken(raw) {
-    return String(raw || "").replace(/\s+/g, "");
+  function getEventDualTags(ev) {
+    const text = `${ev.title || ""} ${ev.summary || ""} ${ev.topic || ""}`;
+    const aSet = new Set(Array.isArray(ev.tags_axis_a) ? ev.tags_axis_a : []);
+    const bSet = new Set(Array.isArray(ev.tags_axis_b) ? ev.tags_axis_b : []);
+
+    for (const [tag, kws] of Object.entries(AUTO_TAG_RULES.axisA)) {
+      if (kws.some(k => text.includes(k))) aSet.add(tag);
+    }
+    for (const [tag, kws] of Object.entries(AUTO_TAG_RULES.axisB)) {
+      if (kws.some(k => text.includes(k))) bSet.add(tag);
+    }
+    return { axisA: Array.from(aSet), axisB: Array.from(bSet) };
   }
+
+  function cleanToken(raw) { return String(raw || "").replace(/\s+/g, ""); }
 
   function showBanner(elId, msg, type = "info") {
     const el = document.getElementById(elId);
@@ -441,7 +432,6 @@
     el.textContent = msg;
     el.className = `banner show ${type}`;
   }
-
   function hideBanner(elId) {
     const el = document.getElementById(elId);
     if (el) el.className = "banner";
@@ -465,7 +455,6 @@
     bytes.forEach(b => bin += String.fromCharCode(b));
     return btoa(bin);
   }
-
   function base64ToUtf8(b64) {
     const bin = atob(b64.replace(/\s/g, ""));
     const bytes = new Uint8Array(bin.length);
@@ -488,20 +477,13 @@
   function loadLocalStorage() {
     try {
       const savedGh = JSON.parse(localStorage.getItem("jp_radar_gh") || "null");
-      if (savedGh) {
-        state.gh = { ...state.gh, ...savedGh, token: cleanToken(savedGh.token) };
-      }
+      if (savedGh) state.gh = { ...state.gh, ...savedGh, token: cleanToken(savedGh.token) };
       state.geminiKey = cleanToken(localStorage.getItem("jp_radar_gemini") || "");
-
       const savedCfg = JSON.parse(localStorage.getItem("jp_radar_config") || "null");
       if (savedCfg && Array.isArray(savedCfg.topics)) state.config = savedCfg;
-
       const savedEv = JSON.parse(localStorage.getItem("jp_radar_events") || "null");
       if (Array.isArray(savedEv)) state.events = savedEv;
-    } catch (e) {
-      console.warn("讀取本機快取異常:", e);
-    }
-
+    } catch (e) {}
     document.getElementById("ghOwner").value = state.gh.owner || "";
     document.getElementById("ghRepo").value = state.gh.repo || "";
     document.getElementById("ghBranch").value = state.gh.branch || "main";
@@ -524,22 +506,11 @@
     const token = cleanToken(state.gh.token);
     const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
     const resp = await fetch(url, {
-      headers: {
-        "Authorization": `token ${token}`,
-        "Accept": "application/vnd.github+json"
-      }
+      headers: { "Authorization": `token ${token}`, "Accept": "application/vnd.github+json" }
     });
-    if (!resp.ok) {
-      let detail = "";
-      try {
-        const errJson = await resp.json();
-        if (errJson && errJson.message) detail = ` - ${errJson.message}`;
-      } catch (e) {}
-      throw new Error(`讀取 ${path} 失敗 (HTTP ${resp.status}${detail})`);
-    }
+    if (!resp.ok) throw new Error(`讀取 ${path} 失敗 (HTTP ${resp.status})`);
     const data = await resp.json();
-    const contentText = base64ToUtf8(data.content);
-    return { sha: data.sha, json: JSON.parse(contentText) };
+    return { sha: data.sha, json: JSON.parse(base64ToUtf8(data.content)) };
   }
 
   async function githubPutFile(path, jsonObj, sha, commitMsg) {
@@ -548,13 +519,8 @@
     const branch = state.gh.branch.trim() || "main";
     const token = cleanToken(state.gh.token);
     const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-    const body = {
-      message: commitMsg,
-      content: utf8ToBase64(JSON.stringify(jsonObj, null, 2)),
-      branch
-    };
+    const body = { message: commitMsg, content: utf8ToBase64(JSON.stringify(jsonObj, null, 2)), branch };
     if (sha) body.sha = sha;
-
     const resp = await fetch(url, {
       method: "PUT",
       headers: {
@@ -564,10 +530,7 @@
       },
       body: JSON.stringify(body)
     });
-    if (!resp.ok) {
-      const errText = await resp.text();
-      throw new Error(`寫入 ${path} 失敗 (HTTP ${resp.status}): ${errText}`);
-    }
+    if (!resp.ok) throw new Error(`寫入 ${path} 失敗 (HTTP ${resp.status})`);
     const resData = await resp.json();
     return resData.content.sha;
   }
@@ -577,8 +540,6 @@
     state.gh.repo = document.getElementById("ghRepo").value.trim();
     state.gh.branch = document.getElementById("ghBranch").value.trim() || "main";
     state.gh.token = cleanToken(document.getElementById("ghToken").value);
-    document.getElementById("ghToken").value = state.gh.token;
-
     if (!state.gh.owner || !state.gh.repo || !state.gh.token) {
       showBanner("syncBanner", "請完整填寫帳號名稱、儲存庫名稱與細粒度存取金鑰。", "error");
       return;
@@ -619,7 +580,6 @@
     }
 
     if (showFeedback) showBanner("syncBanner", "正在從雲端儲存庫同步最新情報...", "info");
-
     try {
       const cfgRes = await githubGetFile("config.json");
       state.configSha = cfgRes.sha;
@@ -629,52 +589,32 @@
           topics: Array.isArray(cfgRes.json.topics) ? cfgRes.json.topics : []
         };
       }
-
       const evRes = await githubGetFile("events.json");
       state.eventsSha = evRes.sha;
       const evData = evRes.json;
-      state.events = Array.isArray(evData)
-        ? evData
-        : (Array.isArray(evData?.events) ? evData.events : []);
+      state.events = Array.isArray(evData) ? evData : (Array.isArray(evData?.events) ? evData.events : []);
       state.lastUpdated = evData?.last_updated || "";
-
       saveLocalState();
       renderAll();
-      if (showFeedback) {
-        showBanner("syncBanner", `✅ 同步成功！已載入 ${state.config.topics.length} 個追蹤主題與 ${state.events.length} 筆活動情報。`, "success");
-      }
+      if (showFeedback) showBanner("syncBanner", `✅ 同步成功！已載入 ${state.config.topics.length} 個主題與 ${state.events.length} 筆情報。`, "success");
     } catch (err) {
-      console.error(err);
-      if (showFeedback) {
-        showBanner("syncBanner", `雲端連線失敗：${err.message}`, "error");
-      }
+      if (showFeedback) showBanner("syncBanner", `雲端連線失敗：${err.message}`, "error");
     }
   }
 
   async function saveConfigToGitHub() {
-    const emailVal = document.getElementById("recipientEmail").value.trim();
     state.config.settings = state.config.settings || {};
-    state.config.settings.recipient_email = emailVal;
+    state.config.settings.recipient_email = document.getElementById("recipientEmail").value.trim();
     saveLocalState();
     renderAll();
-
     if (!cleanToken(state.gh.token)) {
-      showBanner("globalBanner", "已儲存在本機（尚未綁定雲端金鑰，不會寫入 GitHub）。", "info");
+      showBanner("globalBanner", "已儲存在本機（尚未綁定雲端金鑰）。", "info");
       return;
     }
-
     try {
       showBanner("globalBanner", "正在將追蹤設定寫入 GitHub 儲存庫...", "info");
-      if (!state.configSha) {
-        const latest = await githubGetFile("config.json");
-        state.configSha = latest.sha;
-      }
-      state.configSha = await githubPutFile(
-        "config.json",
-        state.config,
-        state.configSha,
-        "chore: 透過手機網頁更新追蹤設定"
-      );
+      if (!state.configSha) state.configSha = (await githubGetFile("config.json")).sha;
+      state.configSha = await githubPutFile("config.json", state.config, state.configSha, "chore: 更新追蹤設定");
       showBanner("globalBanner", "✅ 設定已成功同步寫入 GitHub！", "success");
     } catch (err) {
       showBanner("globalBanner", `寫入設定失敗：${err.message}`, "error");
@@ -685,38 +625,23 @@
     const token = cleanToken(state.gh.token);
     if (!state.gh.owner || !state.gh.repo || !token) {
       switchTab("settings");
-      showBanner("syncBanner", "請先在此設定並測試 GitHub 存取金鑰，才能遠端觸發掃描。", "error");
+      showBanner("syncBanner", "請先設定 GitHub 存取金鑰。", "error");
       return;
     }
-
     const btn = document.getElementById("triggerScanBtn");
-    btn.disabled = true;
-    btn.textContent = "⏳ 觸發中...";
-
+    btn.disabled = true; btn.textContent = "⏳ 觸發中...";
     try {
-      const owner = state.gh.owner.trim();
-      const repo = state.gh.repo.trim();
-      const branch = state.gh.branch.trim() || "main";
-      const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/scrape.yml/dispatches`;
-      const resp = await fetch(url, {
+      const resp = await fetch(`https://api.github.com/repos/${state.gh.owner.trim()}/${state.gh.repo.trim()}/actions/workflows/scrape.yml/dispatches`, {
         method: "POST",
-        headers: {
-          "Authorization": `token ${token}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ ref: branch })
+        headers: { "Authorization": `token ${token}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: state.gh.branch.trim() || "main" })
       });
-      if (!resp.ok) {
-        const txt = await resp.text();
-        throw new Error(`HTTP ${resp.status} ${txt}`);
-      }
-      showBanner("globalBanner", "🚀 已成功觸發 GitHub Actions 掃描！約 1.5 分鐘後點擊「重新整理」即可查看新情報。", "success");
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      showBanner("globalBanner", "🚀 已觸發掃描！約 1.5 分鐘後點擊「重新整理」。", "success");
     } catch (err) {
       showBanner("globalBanner", `觸發掃描失敗：${err.message}`, "error");
     } finally {
-      btn.disabled = false;
-      btn.textContent = "⚡ 立即執行掃描";
+      btn.disabled = false; btn.textContent = "⚡ 立即執行掃描";
     }
   }
 
@@ -726,25 +651,12 @@
     state.events[idx].archived = !state.events[idx].archived;
     saveLocalState();
     renderEvents();
-
     if (!cleanToken(state.gh.token)) return;
     try {
-      if (!state.eventsSha) {
-        const latest = await githubGetFile("events.json");
-        state.eventsSha = latest.sha;
-      }
-      const payload = {
-        last_updated: state.lastUpdated || new Date().toISOString(),
-        events: state.events
-      };
-      state.eventsSha = await githubPutFile(
-        "events.json",
-        payload,
-        state.eventsSha,
-        "chore: 更新活動封存狀態"
-      );
+      if (!state.eventsSha) state.eventsSha = (await githubGetFile("events.json")).sha;
+      state.eventsSha = await githubPutFile("events.json", { last_updated: state.lastUpdated || new Date().toISOString(), events: state.events }, state.eventsSha, "chore: 更新活動封存狀態");
     } catch (err) {
-      showBanner("globalBanner", `封存狀態同步失敗：${err.message}`, "error");
+      showBanner("globalBanner", `封存同步失敗：${err.message}`, "error");
     }
   }
 
@@ -752,20 +664,17 @@
     const t = state.config.topics[idx];
     if (!t) return;
     state.editingTopicIndex = idx;
-
     document.getElementById("newTopicName").value = t.name || "";
     document.getElementById("newTopicCategory").value = t.category || "exhibition";
     document.getElementById("newTopicAliases").value = (t.aliases || []).join(", ");
     document.getElementById("newTopicX").value = (t.x_accounts || []).join(", ");
     document.getElementById("newTopicExclude").value = (t.exclude || []).join(", ");
-
     document.getElementById("topicFormCard").classList.add("editing-mode");
     document.getElementById("topicFormTitle").textContent = `✏️ 正在編輯：${t.name}`;
     document.getElementById("cancelEditBtn").style.display = "inline-flex";
     const subBtn = document.getElementById("submitTopicBtn");
     subBtn.textContent = "💾 儲存修改並同步至雲端";
     subBtn.className = "btn btn-success";
-
     document.getElementById("topicFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -776,7 +685,6 @@
     document.getElementById("newTopicAliases").value = "";
     document.getElementById("newTopicX").value = "";
     document.getElementById("newTopicExclude").value = "";
-
     document.getElementById("topicFormCard").classList.remove("editing-mode");
     document.getElementById("topicFormTitle").textContent = "新增追蹤主題";
     document.getElementById("cancelEditBtn").style.display = "none";
@@ -787,43 +695,18 @@
 
   async function submitTopicForm() {
     const name = document.getElementById("newTopicName").value.trim();
-    if (!name) {
-      showBanner("globalBanner", "請輸入追蹤主題名稱。", "error");
-      return;
-    }
+    if (!name) return showBanner("globalBanner", "請輸入追蹤主題名稱。", "error");
     const category = document.getElementById("newTopicCategory").value;
-    const rawAliases = document.getElementById("newTopicAliases").value;
-    const rawX = document.getElementById("newTopicX").value;
-    const rawEx = document.getElementById("newTopicExclude").value;
-
-    let aliases = rawAliases.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    let aliases = document.getElementById("newTopicAliases").value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
     if (aliases.length === 0) aliases.push(name);
-
-    const x_accounts = rawX.split(/[,，]/).map(s => s.trim()).filter(Boolean);
-    const exclude = rawEx.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    const x_accounts = document.getElementById("newTopicX").value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    const exclude = document.getElementById("newTopicExclude").value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
 
     if (state.editingTopicIndex !== null && state.config.topics[state.editingTopicIndex]) {
-      const old = state.config.topics[state.editingTopicIndex];
-      state.config.topics[state.editingTopicIndex] = {
-        ...old,
-        name,
-        category,
-        aliases,
-        x_accounts,
-        exclude
-      };
+      state.config.topics[state.editingTopicIndex] = { ...state.config.topics[state.editingTopicIndex], name, category, aliases, x_accounts, exclude };
     } else {
-      state.config.topics.unshift({
-        id: `topic-${Date.now()}`,
-        name,
-        category,
-        aliases,
-        x_accounts,
-        exclude,
-        enabled: true
-      });
+      state.config.topics.unshift({ id: `topic-${Date.now()}`, name, category, aliases, x_accounts, exclude, enabled: true });
     }
-
     cancelEditTopic();
     await saveConfigToGitHub();
   }
@@ -832,67 +715,37 @@
     state.config.topics[idx].enabled = !state.config.topics[idx].enabled;
     await saveConfigToGitHub();
   }
-
   async function deleteTopic(idx) {
     if (!confirm(`確定要刪除「${state.config.topics[idx].name}」嗎？`)) return;
     if (state.editingTopicIndex === idx) cancelEditTopic();
     state.config.topics.splice(idx, 1);
     await saveConfigToGitHub();
   }
-
   function toggleRegion(reg) {
     const regs = state.config.settings.regions || [];
     const pos = regs.indexOf(reg);
-    if (pos >= 0) regs.splice(pos, 1);
-    else regs.push(reg);
+    if (pos >= 0) regs.splice(pos, 1); else regs.push(reg);
     state.config.settings.regions = regs;
     renderRegions();
   }
-
   function saveGeminiKey() {
     state.geminiKey = cleanToken(document.getElementById("geminiKeyInput").value);
-    document.getElementById("geminiKeyInput").value = state.geminiKey;
     localStorage.setItem("jp_radar_gemini", state.geminiKey);
-    showBanner("globalBanner", "✅ 已於本機儲存智慧譯名助手金鑰。", "success");
+    showBanner("globalBanner", "✅ 已儲存譯名助手金鑰。", "success");
   }
-
   async function autoGenerateAliases() {
     const name = document.getElementById("newTopicName").value.trim();
-    if (!name) {
-      showBanner("globalBanner", "請先輸入主題名稱再點選智慧譯名。", "error");
-      return;
-    }
-    if (BUILTIN_ALIASES[name]) {
-      document.getElementById("newTopicAliases").value = BUILTIN_ALIASES[name].join(", ");
-      return;
-    }
-    if (!state.geminiKey) {
-      document.getElementById("newTopicAliases").value = name;
-      showBanner("globalBanner", "未設定譯名助手金鑰，已帶入原名稱（可手動補充日文關鍵字）。", "info");
-      return;
-    }
+    if (!name) return showBanner("globalBanner", "請先輸入主題名稱。", "error");
+    if (BUILTIN_ALIASES[name]) { document.getElementById("newTopicAliases").value = BUILTIN_ALIASES[name].join(", "); return; }
+    if (!state.geminiKey) { document.getElementById("newTopicAliases").value = name; return; }
     try {
-      showBanner("globalBanner", "✨ 正在生成日文與英文官方別名...", "info");
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `請針對日本動漫、展覽或藝人「${name}」，提供最適合用來搜尋日本官網與新聞稿的 2 到 3 個官方日文原名與英文縮寫，僅以逗號分隔輸出關鍵字，不要任何多餘解釋。`
-            }]
-          }]
-        })
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: `請針對日本動漫、展覽或藝人「${name}」，提供 2 到 3 個官方日文原名與英文縮寫，僅以逗號分隔輸出。` }] }] })
       });
       const data = await resp.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || name;
-      document.getElementById("newTopicAliases").value = text.trim();
-      hideBanner("globalBanner");
-    } catch (e) {
-      document.getElementById("newTopicAliases").value = name;
-      showBanner("globalBanner", "譯名生成失敗，已帶入原名稱。", "error");
-    }
+      document.getElementById("newTopicAliases").value = (data?.candidates?.[0]?.content?.parts?.[0]?.text || name).trim();
+    } catch (e) { document.getElementById("newTopicAliases").value = name; }
   }
 
   function setStatusFilter(f, el) {
@@ -901,11 +754,22 @@
     el.classList.add("active");
     renderEvents();
   }
-
   function setCatFilter(cat, el) {
     state.catFilter = cat;
     document.querySelectorAll("#catFilterBar .chip").forEach(c => c.classList.remove("cat-active"));
     el.classList.add("cat-active");
+    renderEvents();
+  }
+  function setAxisAFilter(tag, el) {
+    state.axisAFilter = tag;
+    document.querySelectorAll("#axisAFilterBar .chip").forEach(c => c.classList.remove("axis-a-active"));
+    el.classList.add("axis-a-active");
+    renderEvents();
+  }
+  function setAxisBFilter(tag, el) {
+    state.axisBFilter = tag;
+    document.querySelectorAll("#axisBFilterBar .chip").forEach(c => c.classList.remove("axis-b-active"));
+    el.classList.add("axis-b-active");
     renderEvents();
   }
 
@@ -913,9 +777,8 @@
     if (ev.category && CATEGORY_LABELS[ev.category]) return ev.category;
     const matchedTopic = (state.config?.topics || []).find(t => t.name === ev.topic);
     if (matchedTopic && matchedTopic.category) return matchedTopic.category;
-
     const text = `${ev.topic || ""} ${ev.title || ""} ${ev.source || ""}`;
-    if (/美術館|博物館|国宝|浮世絵|地獄|妖怪|古典|museum\.or\.jp|卑弥呼|刀剣|日本刀|古墳/i.test(text)) return "art";
+    if (/美術館|博物館|国宝|浮世絵|地獄|妖怪|古典|museum\.or\.jp|卑弥呼|刀剣|日本刀|古墳|正倉院/i.test(text)) return "art";
     if (/ツアー|ライブ|LIVE|フェス|公演|COUNTDOWN|RADIO CRAZY|音樂祭|演唱會|tuki\.|Ado/i.test(text)) return "music";
     return "exhibition";
   }
@@ -927,42 +790,42 @@
   function renderEvents() {
     const container = document.getElementById("eventsContainer");
     const list = Array.isArray(state.events) ? state.events : [];
-
-    document.getElementById("lastUpdatedText").textContent =
-      state.lastUpdated ? `最後掃描：${state.lastUpdated}` : `共 ${list.length} 筆情報`;
+    document.getElementById("lastUpdatedText").textContent = state.lastUpdated ? `最後掃描：${state.lastUpdated}` : `共 ${list.length} 筆情報`;
 
     const filtered = list.filter(ev => {
       if (state.statusFilter === "ACTIVE" && ev.archived) return false;
       if (state.statusFilter === "ARCHIVED" && !ev.archived) return false;
-      const evCat = inferEventCategory(ev);
-      if (state.catFilter !== "ALL" && evCat !== state.catFilter) return false;
+      if (state.catFilter !== "ALL" && inferEventCategory(ev) !== state.catFilter) return false;
+      const dual = getEventDualTags(ev);
+      if (state.axisAFilter !== "ALL" && !dual.axisA.includes(state.axisAFilter)) return false;
+      if (state.axisBFilter !== "ALL" && !dual.axisB.includes(state.axisBFilter)) return false;
       return true;
     });
 
     if (filtered.length === 0) {
-      container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:32px 16px;">目前此分類下沒有符合條件的活動情報。<br><span style="font-size:12px;">可切換上方類別標籤，或點擊右上角「⚡ 立即執行掃描」。</span></div>`;
+      container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:32px 16px;">目前此篩選條件下沒有符合的活動情報。<br><span style="font-size:12px;">可切換上方標籤，或點擊右上角「⚡ 立即執行掃描」。</span></div>`;
       return;
     }
 
     container.innerHTML = filtered.map(ev => {
       const evCat = inferEventCategory(ev);
       const catBadge = CATEGORY_LABELS[evCat] || "🎨 展覽・快閃";
+      const dual = getEventDualTags(ev);
+      const tagsHtml = (dual.axisA.length || dual.axisB.length)
+        ? `<div class="ev-tags-wrap">
+            ${dual.axisA.map(t => `<span class="ev-tag-a">#${escapeHtml(t)}</span>`).join("")}
+            ${dual.axisB.map(t => `<span class="ev-tag-b">#${escapeHtml(t)}</span>`).join("")}
+           </div>`
+        : "";
+
       const mainUrl = ev.official_url || ev.url || "#";
       const ticketLinks = Array.isArray(ev.ticket_links) ? ev.ticket_links.filter(t => t && t.url) : [];
-
-      // 若沒有拆出 ticket_links，但主網址本身就是售票網，仍自動相容顯示
-      const mainLabel = isTicketDomain(mainUrl) && ticketLinks.length === 0
-        ? "🎫 前往售票網頁 ➔"
-        : "🌐 活動官網 / 消息頁 ➔";
+      const mainLabel = isTicketDomain(mainUrl) && ticketLinks.length === 0 ? "🎫 前往售票網頁 ➔" : "🌐 活動官網 / 消息頁 ➔";
 
       const ticketButtonsHtml = ticketLinks.length > 0
         ? `<div class="ev-tickets-row">
-            ${ticketLinks.map(tl => `
-              <a href="${escapeHtml(tl.url)}" target="_blank" rel="noopener">
-                <button class="btn btn-ticket btn-sm" style="width:100%;">🎫 ${escapeHtml(tl.label || "前往購票")} ➔</button>
-              </a>
-            `).join("")}
-          </div>`
+            ${ticketLinks.map(tl => `<a href="${escapeHtml(tl.url)}" target="_blank" rel="noopener"><button class="btn btn-ticket btn-sm" style="width:100%;">🎫 ${escapeHtml(tl.label || "前往購票")} ➔</button></a>`).join("")}
+           </div>`
         : "";
 
       return `
@@ -975,9 +838,10 @@
             </div>
           </div>
           <div class="ev-title">${escapeHtml(ev.title || '')}</div>
+          ${tagsHtml}
           <div class="ev-info">
             📅 <strong>時間：</strong>${escapeHtml(ev.dates || '未定')}<br>
-            📍 <strong>地點：</strong>${escapeHtml(ev.venue || '未定')}<br>
+            📍 <strong>場館：</strong>${escapeHtml(ev.venue || '未定')}<br>
             🎫 <strong>購票：</strong>${escapeHtml(ev.ticket_tip || '')}<br>
             📝 <strong>重點：</strong>${escapeHtml(ev.summary || '')}
           </div>
@@ -997,11 +861,9 @@
 
   function renderRegions() {
     const selected = state.config?.settings?.regions || [];
-    const grid = document.getElementById("regionGrid");
-    grid.innerHTML = JAPAN_AREAS.map(area => `
+    document.getElementById("regionGrid").innerHTML = JAPAN_AREAS.map(area => `
       <div class="region-opt ${selected.includes(area.name) ? 'selected' : ''}" onclick="toggleRegion('${area.name}')">
-        ${area.name}
-        <small>${area.sub}</small>
+        ${area.name}<small>${area.sub}</small>
       </div>
     `).join("");
   }
@@ -1010,12 +872,10 @@
     const topics = state.config?.topics || [];
     const box = document.getElementById("topicsListContainer");
     document.getElementById("recipientEmail").value = state.config?.settings?.recipient_email || "";
-
     if (topics.length === 0) {
       box.innerHTML = `<div style="color:var(--muted);font-size:13px;">尚未建立任何追蹤主題。</div>`;
       return;
     }
-
     box.innerHTML = topics.map((t, idx) => `
       <div class="topic-item" style="opacity:${t.enabled === false ? 0.5 : 1};">
         <div class="topic-top">
@@ -1025,9 +885,7 @@
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
             <button class="btn btn-warning btn-sm" onclick="startEditTopic(${idx})">編輯</button>
-            <button class="btn btn-secondary btn-sm" onclick="toggleTopicEnabled(${idx})">
-              ${t.enabled === false ? '已暫停' : '追蹤中'}
-            </button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleTopicEnabled(${idx})">${t.enabled === false ? '已暫停' : '追蹤中'}</button>
             <button class="btn btn-danger btn-sm" onclick="deleteTopic(${idx})">刪除</button>
           </div>
         </div>
@@ -1045,29 +903,19 @@
     renderTopics();
     document.getElementById("configPreviewBox").textContent = JSON.stringify(state.config, null, 2);
   }
-
   function copyConfigJson() {
     navigator.clipboard.writeText(JSON.stringify(state.config, null, 2));
     showBanner("globalBanner", "✅ 已複製完整設定檔 JSON。", "success");
   }
-
   function downloadConfigJson() {
     const blob = new Blob([JSON.stringify(state.config, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "config.json";
-    a.click();
+    a.href = URL.createObjectURL(blob); a.download = "config.json"; a.click();
   }
-
   function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  // 啟動初始化
   loadLocalStorage();
   renderAll();
   syncFromGitHub(false);

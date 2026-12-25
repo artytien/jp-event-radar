@@ -1,6 +1,100 @@
 {
-  "last_updated": "2026-12-25 00:58:55",
+  "last_updated": "2026-12-26 00:59:35",
   "events": [
+    {
+      "topic": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "title": "『まんが王国とっとり生誕105年水木しげる生誕祭』【鳥取県境港市】",
+      "status": "活動即將展開",
+      "dates": "2027/03/05～2027/03/08",
+      "venue": "鳥取県境港市 水木しげる記念館及周邊指定會場",
+      "ticket_tip": "✅ 依官方活動官網公告為主",
+      "summary": "紀念漫畫家水木しげる生誕105年，於其故鄉鳥取縣境港市盛大舉辦的妖怪文化與紀念盛典。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000000269.000078201.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000000269.000078201.html",
+      "source": "PR TIMES 新聞稿",
+      "tags_axis_a": [],
+      "tags_axis_b": [
+        "妖怪・地獄"
+      ],
+      "id": "7570946e6d3addb9",
+      "discovered_at": "2026-12-26",
+      "archived": false
+    },
+    {
+      "topic": "Ado",
+      "category": "music",
+      "title": "Ado的歌ってみたツアー2027（愛知公演）【愛知県】",
+      "status": "抽票中 / 即將開賣",
+      "dates": "2027/02/27",
+      "venue": "愛知県 ポートメッセなごや 第1展示館",
+      "ticket_tip": "採指定席制，3歲以上需購票，門票採嚴格實名與防轉賣規範。",
+      "summary": "Ado 10周年巡迴演唱會愛知名古屋站，於ポートメッセなごや第1展示館熱烈開演。",
+      "official_url": "https://ondo.world/ado",
+      "ticket_links": [
+        {
+          "label": "e+ (イープラス)",
+          "url": "https://eplus.jp/sf/detail/3643200001-P0030016P021002?P6=001"
+        },
+        {
+          "label": "ローソンチケット (LAWSON TICKET)",
+          "url": "https://l-tike.com/order/?gLcode=93852"
+        }
+      ],
+      "url": "https://ondo.world/ado",
+      "source": "日本售票網索引",
+      "tags_axis_a": [],
+      "tags_axis_b": [],
+      "id": "13ae1c2b30667669",
+      "discovered_at": "2026-12-26",
+      "archived": false
+    },
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "category": "exhibition",
+      "title": "鋼の錬金術師×黄泉のツガイ展【大阪府大阪市北區】",
+      "status": "展覽進行中",
+      "dates": "2026/12/16起（展期進行中）",
+      "venue": "大阪府 阪急うめだ本店",
+      "ticket_tip": "可於日本 LAWSON TICKET 或現場購買當日券，海外旅客建議事先確認官方預售票規定。",
+      "summary": "慶賀《鋼之鍊金術師》生誕25週年與《黃泉使者》聯合展出，展出超過300件珍貴原畫與新作周邊，並設有主題合作餐飲。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000003573.000014431.html",
+      "ticket_links": [
+        {
+          "label": "ローソンチケット (Lコード: 11574)",
+          "url": "https://l-tike.com/order/?gLcode=11574"
+        }
+      ],
+      "url": "https://prtimes.jp/main/html/rd/p/000003573.000014431.html",
+      "source": "PR TIMES 新聞稿",
+      "tags_axis_a": [],
+      "tags_axis_b": [
+        "經典IP"
+      ],
+      "id": "06189bcb63d155a0",
+      "discovered_at": "2026-12-26",
+      "archived": false
+    },
+    {
+      "topic": "哥吉拉系列",
+      "category": "exhibition",
+      "title": "電影《哥吉拉-0.0》與《頭文字D》衝擊聯名「頭文字G」東京オートサロン2027初登場【千葉縣千葉市美浜區】",
+      "status": "即將開展",
+      "dates": "2027年1月（依東京改裝車展展期為主）",
+      "venue": "千葉縣 幕張メッセ",
+      "ticket_tip": "需透過東京改裝車展（Tokyo Auto Salon）官方指定管道購票，建議提早線上預約。",
+      "summary": "電影《哥吉拉-0.0》與人氣動漫《頭文字D》展開破天荒跨界聯名「頭文字G」，將於2027東京改裝車展首度震撼亮相！",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000001605.000023526.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000001605.000023526.html",
+      "source": "PR TIMES 新聞稿",
+      "tags_axis_a": [],
+      "tags_axis_b": [],
+      "id": "cb187cef055d2ae1",
+      "discovered_at": "2026-12-26",
+      "archived": false
+    },
     {
       "topic": "佛像・妖怪・浮世繪特展",
       "category": "art",

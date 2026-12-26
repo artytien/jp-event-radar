@@ -1,6 +1,120 @@
 {
-  "last_updated": "2026-12-26 00:59:35",
+  "last_updated": "2026-12-26 23:59:09",
   "events": [
+    {
+      "topic": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "title": "特別展「国宝 三井寺のすべて」【東京都】",
+      "status": "展覽進行中 / 預告中",
+      "dates": "2027年春季",
+      "venue": "東京都台東區 東京國立博物館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "集結寺內傳承之佛像、佛畫、法具及足利氏相關珍貴文物，全面呈現三井寺的歷史與信仰脈絡。",
+      "official_url": "https://wanderkokuho.com/calenderafternext/",
+      "ticket_links": [],
+      "url": "https://wanderkokuho.com/calenderafternext/",
+      "source": "美術館・特展展訊 (仏像)",
+      "tags_axis_a": [
+        "國寶・重文"
+      ],
+      "tags_axis_b": [
+        "佛像・密教"
+      ],
+      "id": "11cee1564b033e63",
+      "discovered_at": "2026-12-26",
+      "archived": false
+    },
+    {
+      "topic": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "title": "特別展「伊豆の仏像 PART1」【静岡県】",
+      "status": "展覽進行中",
+      "dates": "2026/10/23～2027/01/03",
+      "venue": "静岡県熱海市 MOA美術館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "聚焦近年備受關注的伊豆地區佛像，展出2024年新指定為國家重要文化財的「南禅寺傳來諸像」與二天王立像等珍貴造像。",
+      "official_url": "https://bijutsutecho.com/exhibitions/18892",
+      "ticket_links": [],
+      "url": "https://bijutsutecho.com/exhibitions/18892",
+      "source": "藝文資料庫 (仏像)",
+      "tags_axis_a": [
+        "國寶・重文"
+      ],
+      "tags_axis_b": [
+        "佛像・密教"
+      ],
+      "id": "b742199ee6d62d47",
+      "discovered_at": "2026-12-26",
+      "archived": false
+    },
+    {
+      "topic": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "title": "日本妖怪博物館 新春もののけイベント「もののけミュージアムに初もうで2027」【広島県】",
+      "status": "即將開展",
+      "dates": "2027/01/02～2027/03/09",
+      "venue": "広島県三次市 湯本豪一記念日本妖怪博物館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "日本妖怪博物館新春特別活動，每日入館前30組訪客可獲得館藏《新版妖怪飛巡雙六》等限定紀念品。",
+      "official_url": "https://www.google.com/goto?url=CAESZgHEIkXX9f1O2Kox1Hxr-00FCsbpQYYrlKdAqY13soW-PfqvsmusMb1mRFPExn2oNnGrySYz51nIcU-3DXnqiEKJvwguozs5ywykEYkc-AapxrFS1WEIhfBP31XZamBhqhoCSmN--g&gsessionid=n23gkh6cfZ89NnwvkDxmtcRtNo6gY_vVhFunlT6H5wQB-vOqefPSFA",
+      "ticket_links": [],
+      "url": "https://www.google.com/goto?url=CAESZgHEIkXX9f1O2Kox1Hxr-00FCsbpQYYrlKdAqY13soW-PfqvsmusMb1mRFPExn2oNnGrySYz51nIcU-3DXnqiEKJvwguozs5ywykEYkc-AapxrFS1WEIhfBP31XZamBhqhoCSmN--g&gsessionid=n23gkh6cfZ89NnwvkDxmtcRtNo6gY_vVhFunlT6H5wQB-vOqefPSFA",
+      "source": "美術館・特展展訊 (妖怪)",
+      "tags_axis_a": [],
+      "tags_axis_b": [
+        "妖怪・地獄"
+      ],
+      "id": "6dc86d615e228601",
+      "discovered_at": "2026-12-26",
+      "archived": false
+    },
+    {
+      "topic": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "title": "特別展「新！浮世絵展 幕末明治の天才絵師たち」【兵庫県】",
+      "status": "預告中",
+      "dates": "2027/03/20～2027/05/23",
+      "venue": "兵庫県神戸市中央区 兵庫県立美術館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "聚焦幕末至明治時期浮世繪天才繪師們的革新之作，展現傳統浮世繪在近代面臨轉型的精采風貌。",
+      "official_url": "https://www.artm.pref.hyogo.jp/exhibition/t_2703/index.html",
+      "ticket_links": [],
+      "url": "https://www.artm.pref.hyogo.jp/exhibition/t_2703/index.html",
+      "source": "美術館・特展展訊 (浮世絵)",
+      "tags_axis_a": [],
+      "tags_axis_b": [
+        "浮世繪"
+      ],
+      "id": "897302cdd37f9b24",
+      "discovered_at": "2026-12-26",
+      "archived": false
+    },
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "category": "exhibition",
+      "title": "沖縄アニメーションフェスティバル2027 TVアニメ「黄泉のツガイ」特別上映與活動【沖縄県】",
+      "status": "即將開賣",
+      "dates": "2027/01/31",
+      "venue": "沖縄県 琉球新報ホール",
+      "ticket_tip": "採取先着一般販售與抽選先行制，海外旅客可利用日本售票平台進行購票，建議提前確認海外對應機制。",
+      "summary": "沖繩動畫祭2027特別企劃，將舉辦人氣TV動畫《黃泉のツガイ》專屬活動與上映，粉絲不可錯過。",
+      "official_url": "https://l-tike.com/order/?gLcode=11574",
+      "ticket_links": [
+        {
+          "label": "ローソンチケット (ローチケ)",
+          "url": "https://l-tike.com/order/?gLcode=11574"
+        }
+      ],
+      "url": "https://l-tike.com/order/?gLcode=11574",
+      "source": "日本售票網索引",
+      "tags_axis_a": [],
+      "tags_axis_b": [
+        "經典IP"
+      ],
+      "id": "7b2d221e515b8fac",
+      "discovered_at": "2026-12-26",
+      "archived": false
+    },
     {
       "topic": "佛像・妖怪・浮世繪特展",
       "category": "art",

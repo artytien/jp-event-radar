@@ -1,6 +1,99 @@
 {
-  "last_updated": "2026-12-26 23:59:09",
+  "last_updated": "2026-12-28 00:45:55",
   "events": [
+    {
+      "topic": "重點直連・廣域展訊",
+      "category": "art",
+      "title": "新春特別公開「徳川美術館所蔵 国宝 初音の調度」【福岡県】",
+      "status": "聯名企劃",
+      "dates": "2027/01/01～2027/01/11",
+      "venue": "福岡県太宰府市 九州国立博物館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "九州國立博物館推出新春特別公開活動，展出德川美術館所藏之國寶「初音の調度」，憑當期特別展半券亦可參觀。",
+      "official_url": "https://www.kyuhaku.jp/exhibition/exhibition_pre204.html",
+      "ticket_links": [],
+      "url": "https://www.kyuhaku.jp/exhibition/exhibition_pre204.html",
+      "source": "重點直連博物館 (九州国立博物館)",
+      "tags_axis_a": [
+        "國寶・重文"
+      ],
+      "tags_axis_b": [],
+      "id": "6dcfd0f3f8431e64",
+      "discovered_at": "2026-12-28",
+      "archived": false
+    },
+    {
+      "topic": "佛像・妖怪・浮世繪特展",
+      "category": "art",
+      "title": "特別展「五大浮世絵師展 ― 歌麿・写楽・北斎・広重・国芳 ―」【兵庫】",
+      "status": "即將開賣",
+      "dates": "2027/04/14～2027/06/13",
+      "venue": "兵庫縣神戸市中央區 神戶ゆかりの美術館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "集結日本江戶時代五大浮世繪師（喜多川歌麿、東洲齋寫樂、葛飾北齋、歌川廣重、歌川國芳）經典名作的盛大特展。",
+      "official_url": "https://www.city.kobe.lg.jp/a64762/hudoushin/yukarinomuseum/",
+      "ticket_links": [],
+      "url": "https://www.city.kobe.lg.jp/a64762/hudoushin/yukarinomuseum/",
+      "source": "美術館・特展展訊 (浮世絵)",
+      "tags_axis_a": [],
+      "tags_axis_b": [
+        "浮世繪"
+      ],
+      "id": "f3d2cdb4595a1a0d",
+      "discovered_at": "2026-12-28",
+      "archived": false
+    },
+    {
+      "topic": "tuki.",
+      "category": "music",
+      "title": "tuki. 高校生活最後全新專輯發售【日本全國】",
+      "status": "即將開賣",
+      "dates": "2027年3月",
+      "venue": "日本全國 全國各大唱片行及線上通路",
+      "ticket_tip": "一般音樂專輯發售，可透過各大唱片行或線上音樂商店預購。",
+      "summary": "tuki.迎來高中畢業，預計於3月發行繼1st專輯《15》之後睽違約兩年的全新完整專輯，作為「一生モノの卒業アルバム」。",
+      "official_url": "https://natalie.mu/music/news/700812",
+      "ticket_links": [],
+      "url": "https://natalie.mu/music/news/700812",
+      "source": "Natalie 情報網",
+      "tags_axis_a": [],
+      "tags_axis_b": [],
+      "id": "3fa98f6396e05775",
+      "discovered_at": "2026-12-28",
+      "archived": false
+    },
+    {
+      "topic": "Ado",
+      "category": "music",
+      "title": "Adoの歌ってみたツアー2027（東京公演）【東京都】",
+      "status": "抽票中 / 即將開賣",
+      "dates": "2027年春季（詳細日程依官網公告）",
+      "venue": "東京都 有明アリーナ",
+      "ticket_tip": "日本國內售票網（如e+、羅遜售票）常需認證或實名制，海外旅客購票與臉部認證入場難度較高，建議透過官方抽票或官方指定通路確認。",
+      "summary": "Ado迎接歌い手活動10周年的大型全國巡演，帶來精彩的カバー曲（翻唱曲）演出，東京場於有明アリーナ盛大開唱！",
+      "official_url": "https://www.universal-music.co.jp/ado/",
+      "ticket_links": [
+        {
+          "label": "ローチケ ( Lawson Ticket )",
+          "url": "https://l-tike.com/"
+        },
+        {
+          "label": "チケットぴあ ( Ticket Pia )",
+          "url": "https://t.pia.jp/"
+        },
+        {
+          "label": "e+ ( イープラス )",
+          "url": "https://eplus.jp/"
+        }
+      ],
+      "url": "https://www.universal-music.co.jp/ado/",
+      "source": "日本售票網索引 / 官方情報",
+      "tags_axis_a": [],
+      "tags_axis_b": [],
+      "id": "01504c3704719332",
+      "discovered_at": "2026-12-28",
+      "archived": false
+    },
     {
       "topic": "佛像・妖怪・浮世繪特展",
       "category": "art",

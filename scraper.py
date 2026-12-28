@@ -29,7 +29,7 @@ HEADERS = {
 
 EXHIBITION_KEYWORDS = [
     "展", "博覧会", "ポップアップ", "POP UP", "開催", "コラボ",
-    "ミュージアム", "特設", "イベント", "USJ", "ユニバーサル", "開幕", "登場"
+    "ミュージアム", "特設", "イベント", "USJ", "ユニバーサル", "開幕", "登場", "特別展示", "奉納"
 ]
 ARTIST_KEYWORDS = [
     "ツアー", "ライブ", "LIVE", "フェス", "出演", "COUNTDOWN",
@@ -69,9 +69,9 @@ TOPIC_BUCKETS = [
         "key": "classic_ip_collab",
         "name": "經典 IP・原畫・大型聯名",
         "category": "exhibition",
-        "core": ["エヴァンゲリオン", "鋼の錬金術師", "攻殻機動隊", "ゴジラ", "CLAMP", "浦沢直樹"],
-        "long_tail": ["原画展", "展覧会", "記念展", "特別企画", "クールジャパン", "コラボ", "USJ"],
-        "actions": ["原画展", "展覧会", "記念展", "特別企画", "クールジャパン", "コラボ", "USJ"],
+        "core": ["エヴァンゲリオン", "鋼の錬金術師", "攻殻機動隊", "ゴジラ", "ゴジラ-0.0", "CLAMP", "浦沢直樹"],
+        "long_tail": ["原画展", "展覧会", "記念展", "特別企画", "特別展示", "イベント", "奉納", "クールジャパン", "コラボ", "USJ"],
+        "actions": ["原画展", "展覧会", "記念展", "特別企画", "特別展示", "イベント", "奉納", "クールジャパン", "コラボ", "USJ"],
         "exclude": ["中古", "買取", "メルカリ", "一番くじ"]
     }
 ]
@@ -107,7 +107,7 @@ AUTO_TAG_RULES = {
         "刀劍・戰國": ["刀剣", "日本刀", "甲冑", "武具", "戦国", "武将", "名刀"],
         "古代・考古": ["古墳", "土偶", "埴輪", "はにわ", "縄文", "弥生", "飛鳥", "銅鐸", "神宝", "宝物館"],
         "浮世繪": ["浮世絵", "北斎", "広重", "国芳", "写楽", "錦絵"],
-        "經典IP": ["ゴジラ", "エヴァンゲリオン", "鋼の錬金術師", "黄泉のツガイ", "攻殻機動隊","ガンダム"]
+        "經典IP": ["ゴジラ", "エヴァンゲリオン", "鋼の錬金術師", "黄泉のツガイ", "攻殻機動隊"]
     }
 }
 
@@ -277,7 +277,7 @@ def fetch_prtimes(keyword, topic_name, category, exclude_words=None):
 
 
 def fetch_serper_search(topic, settings):
-    """使用 Serper API 結合高精度關鍵字＋排除詞矩陣進行全網搜尋"""
+    """使用 Serper API 結合高精度關鍵字＋排除詞矩陣進行全網搜尋（含 collabo-cafe.com 與 ゴジラ-0.0）"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
@@ -298,12 +298,17 @@ def fetch_serper_search(topic, settings):
             if k not in expanded_aliases:
                 expanded_aliases.append(k)
 
+    # 若為哥吉拉主題，自動補齊 ゴジラ-0.0 變體
+    if any("ゴジラ" in a or "哥吉拉" in a for a in expanded_aliases):
+        if "ゴジラ-0.0" not in expanded_aliases:
+            expanded_aliases.append("ゴジラ-0.0")
+
     if not expanded_aliases:
         return [], None
 
     cat = topic.get("category", "exhibition")
     is_exhibition_type = cat in ("exhibition", "art")
-    act_words = (bucket["actions"] if bucket else EXHIBITION_KEYWORDS[:10]) if is_exhibition_type else ARTIST_KEYWORDS[:10]
+    act_words = (bucket["actions"] if bucket else EXHIBITION_KEYWORDS[:12]) if is_exhibition_type else ARTIST_KEYWORDS[:10]
     act_expr = " OR ".join(act_words)
 
     merged_excludes = list(topic.get("exclude", []))
@@ -333,9 +338,10 @@ def fetch_serper_search(topic, settings):
             ))
     else:
         if settings.get("enable_museum", True) and cat == "exhibition":
+            # 加入 collabo-cafe.com，時間窗口放寬至 6 個月 (qdr:m6)
             query_tasks.append((
-                "官方與樂園特設網站",
-                f"({aliases_expr}) (site:museum.or.jp OR site:artscape.jp OR site:usj.co.jp) {excludes}",
+                "官方與聯名特設網站",
+                f"({aliases_expr}) (site:museum.or.jp OR site:artscape.jp OR site:usj.co.jp OR site:collabo-cafe.com) {excludes}",
                 "qdr:m6",
                 1
             ))
@@ -483,7 +489,7 @@ def summarize_topic_with_gemini(topic_name, topic_cat, raw_items, regions, exist
 4. **標準化 `venue` 欄位（預留串接日本飯店搜尋器）**：
    - 請在 `venue` 填入清楚的「都道府縣＋場館正式名稱」（例如：`東京都 幕張メッセ`、`東京都 東京国立博物館`、`福岡県 九州国立博物館`）。
 5. **保留所有未結束的真實活動與展覽**：{art_extra_rule}
-   - 包含演唱會、音樂祭出演（如 COUNTDOWN JAPAN 26/27 等）、主題樂園聯動設施（如 USJ 環球影城等）、動漫特展與美術館特展。
+   - 包含演唱會、音樂祭出演（如 COUNTDOWN JAPAN 26/27 等）、主題樂園聯動設施（如 USJ 環球影城等）、寺廟／博物館跨界聯名展（如 ゴジラ-0.0 聯名展）、動漫特展與美術館特展。
 6. **偏好廣域地區加權**：使用者特別關注日本「{region_str}」區域的場次。
 7. **全程使用台灣繁體中文**輸出 JSON 陣列（無新活動則回傳 `[]`）：
 [
@@ -725,7 +731,7 @@ def main():
 
         topic_items.sort(key=lambda x: x.get("priority", 2))
 
-        max_per_topic = 35 if cat == "art" else 25
+        max_per_topic = 35 if cat == "art" else 28
         topic_fresh = []
         for item in topic_items:
             u = item.get("url", "").strip()

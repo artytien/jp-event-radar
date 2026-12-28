@@ -1,6 +1,118 @@
 {
-  "last_updated": "2026-12-28 19:39:45",
+  "last_updated": "2026-12-29 04:33:31",
   "events": [
+    {
+      "topic": "重點直連・廣域展訊",
+      "category": "art",
+      "title": "特別展「氷河期展―人類が見た4万年前の世界―」【宮城】",
+      "status": "展覽進行中",
+      "dates": "2027/03/17～2027/05/09",
+      "venue": "宮城縣仙台市 仙台市博物館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "探索4萬年前冰河期人類世界的特別展覽，展出豐富珍貴的史前文物與歷史足跡。",
+      "official_url": "https://artscape.jp/exhibitions/",
+      "ticket_links": [],
+      "url": "https://artscape.jp/exhibitions/",
+      "source": "廣域展訊・藝文媒體 (artscape)",
+      "tags_axis_a": [],
+      "tags_axis_b": [],
+      "id": "19a7de80b3e9787a",
+      "discovered_at": "2026-12-29",
+      "archived": false
+    },
+    {
+      "topic": "鋼彈系列",
+      "category": "exhibition",
+      "title": "THE GUNDAM BASE POP-UP in SAITAMA【埼玉縣】",
+      "status": "聯名企劃",
+      "dates": "2027/01/07起",
+      "venue": "埼玉縣富士見市 三井ショッピングパーク ららぽーと富士見",
+      "ticket_tip": "免費入場，現場可能視人潮實施入場整理券機制。",
+      "summary": "集結各類鋼普拉與鋼彈官方周邊，並預計展示預定於2027年1月15日上映的《機動戰士鋼彈 SEED FREEDOM ZERO》相關新商品與模型。",
+      "official_url": "https://mitsui-shopping-park.com/lalaport/fujimi/event/3700133.html",
+      "ticket_links": [],
+      "url": "https://mitsui-shopping-park.com/lalaport/fujimi/event/3700133.html",
+      "source": "Natalie 情報網",
+      "tags_axis_a": [],
+      "tags_axis_b": [],
+      "id": "d0d2372754afbc91",
+      "discovered_at": "2026-12-29",
+      "archived": false
+    },
+    {
+      "topic": "日本歷史古文物・刀劍特展",
+      "category": "art",
+      "title": "企劃展「古墳づくりが終わるとき」【香川県】",
+      "status": "展覽進行中",
+      "dates": "2026/12/14～2027/03/05",
+      "venue": "香川縣 香川県埋蔵文化財センター 第1展示室",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "探討古墳時代晚期與古墳建造結束時期的歷史變遷與埋葬文化展覽。",
+      "official_url": "https://www.pref.kagawa.lg.jp/maibun/event/r8/2026kikakuten3kohunzukuri.html",
+      "ticket_links": [],
+      "url": "https://www.pref.kagawa.lg.jp/maibun/event/r8/2026kikakuten3kohunzukuri.html",
+      "source": "美術館・特展展訊 (古墳)",
+      "tags_axis_a": [],
+      "tags_axis_b": [
+        "古代・考古"
+      ],
+      "id": "3e520b2e31e4ab55",
+      "discovered_at": "2026-12-29",
+      "archived": false
+    },
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "category": "exhibition",
+      "title": "日本環球影城「ユニバーサル・クールジャパン 2027」（鋼之鍊金術師 ＆ 黃泉使者）【大阪府大阪市】",
+      "status": "聯名企劃",
+      "dates": "2027年春季開幕",
+      "venue": "大阪府大阪市此花區 )}(\nユニバーサル・スタジオ・ジャパン（USJ）",
+      "ticket_tip": "建議提前於官網或合作平台購買入園門票及快速通關券，海外旅客可直接透過USJ官方網站購買。",
+      "summary": "荒川弘原作《鋼之鍊金術師》時隔22年重返USJ，並攜手最新人氣大作《黃泉のツガイ》首次登場！",
+      "official_url": "https://www.usj.co.jp/web/ja/jp/events/cool-japan-2027/hagaren",
+      "ticket_links": [
+        {
+          "label": "USJ 官方購票網站",
+          "url": "https://www.usj.co.jp/"
+        }
+      ],
+      "url": "https://www.usj.co.jp/web/ja/jp/events/cool-japan-2027/hagaren",
+      "source": "官方與聯名特設網站",
+      "tags_axis_a": [
+        "大師・原畫展",
+        "大型聯名"
+      ],
+      "tags_axis_b": [],
+      "id": "f40731db80dd424b",
+      "discovered_at": "2026-12-29",
+      "archived": false
+    },
+    {
+      "topic": "新世紀福音戰士",
+      "category": "exhibition",
+      "title": "アニメ特撮アーカイブ展『新世紀エヴァンゲリオン』海老名会場【神奈川県海老名市】",
+      "status": "即將開賣",
+      "dates": "2027/01/09～2027/01/31",
+      "venue": "神奈川縣海老名市 海老名マルイ 5F イベントスペース",
+      "ticket_tip": "可透過 Lawson Ticket 進行預售與一般販售，數量有限售完為止。",
+      "summary": "聚焦新世紀福音戰士動畫特撮檔案，展出專屬鑰匙視覺與限量プレミアグッズ（特製壓克力板）。",
+      "official_url": "https://l-tike.com/event/mevent/?mid=800410",
+      "ticket_links": [
+        {
+          "label": "LAWSON TICKET (Lコード: 33791)",
+          "url": "https://l-tike.com/order/?gLcode=33791"
+        }
+      ],
+      "url": "https://l-tike.com/event/mevent/?mid=800410",
+      "source": "日本售票網索引",
+      "tags_axis_a": [],
+      "tags_axis_b": [
+        "經典IP"
+      ],
+      "id": "175ad064c97fcfb9",
+      "discovered_at": "2026-12-29",
+      "archived": false
+    },
     {
       "topic": "重點直連・廣域展訊",
       "category": "art",

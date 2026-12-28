@@ -28,6 +28,32 @@
   },
   "topics": [
     {
+      "id": "topic-1798439447320",
+      "name": "鋼彈系列",
+      "category": "exhibition",
+      "aliases": [
+        "ガンダム",
+        "GUNDAM",
+        "機動戦士ガンダム",
+        "GUNDAM NEXT FUTURE",
+        "ガンダムベース"
+      ],
+      "x_accounts": [
+        "@gundam_info",
+        "@THE_GUNDAM_BASE"
+      ],
+      "exclude": [
+        "ガンプラ",
+        "フィギュア",
+        "一番くじ",
+        "中古",
+        "買取",
+        "メルカリ",
+        "予約"
+      ],
+      "enabled": true
+    },
+    {
       "id": "topic-1796989628833",
       "name": "佛像・妖怪・浮世繪特展",
       "category": "art",

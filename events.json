@@ -1,6 +1,48 @@
 {
-  "last_updated": "2026-12-30 01:39:52",
+  "last_updated": "2026-12-31 05:06:55",
   "events": [
+    {
+      "topic": "日本歷史古文物・刀劍特展",
+      "category": "art",
+      "title": "特別展「卑彌呼之鏡 ―三角緣神獸鏡造就大和王權―」【福岡縣】",
+      "status": "展覽進行中",
+      "dates": "2026/10/31起",
+      "venue": "福岡縣太宰府市 九州國立博物館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "展出大量三角緣神獸鏡，探討古代卑彌呼與大和王權形成的歷史奧秘。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000000001.000186105.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000000001.000186105.html",
+      "source": "PR TIMES 新聞稿",
+      "tags_axis_a": [],
+      "tags_axis_b": [],
+      "id": "fb59c15e5c6622cf",
+      "discovered_at": "2026-12-31",
+      "archived": false
+    },
+    {
+      "topic": "荒川弘作品（鋼鍊 / 黃泉使者）",
+      "category": "exhibition",
+      "title": "TVアニメ「黄泉のツガイ」エポスカード聯名企劃【日本全國】",
+      "status": "聯名企劃",
+      "dates": "2026年12月18日起",
+      "venue": "日本全國 エポスカード指定據點及官網",
+      "ticket_tip": "線上即可申辦，需具備日本國內居住資格或符合艾ポス卡申辦條件。",
+      "summary": "荒川弘暗黑奇幻作品《黃泉使者》TV動畫化紀念，推出專屬設計款エポス信用卡及相關特典。",
+      "official_url": "https://prtimes.jp/main/html/rd/p/000004285.000003860.html",
+      "ticket_links": [],
+      "url": "https://prtimes.jp/main/html/rd/p/000004285.000003860.html",
+      "source": "PR TIMES 新聞稿",
+      "tags_axis_a": [
+        "大師・原畫展"
+      ],
+      "tags_axis_b": [
+        "經典IP"
+      ],
+      "id": "546287351fc28a6e",
+      "discovered_at": "2026-12-31",
+      "archived": false
+    },
     {
       "topic": "Ado",
       "category": "music",

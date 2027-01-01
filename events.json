@@ -1,6 +1,46 @@
 {
-  "last_updated": "2027-01-01 01:40:34",
+  "last_updated": "2027-01-01 13:47:58",
   "events": [
+    {
+      "topic": "重點直連・廣域展訊",
+      "category": "art",
+      "title": "名品展「ナラハク仏像セレクション」【奈良縣】",
+      "status": "展覽進行中",
+      "dates": "2026年秋季起（展期進行中）",
+      "venue": "奈良縣奈良市 奈良國立博物館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "奈良國立博物館精選佛教美術與佛像收藏展，展示珍貴館藏佛教文物與精選佛像雕刻。",
+      "official_url": "https://www.narahaku.go.jp/exhibition/usual/202609_butsuzo_selection/",
+      "ticket_links": [],
+      "url": "https://www.narahaku.go.jp/exhibition/usual/202609_butsuzo_selection/",
+      "source": "重點直連博物館 RSS (奈良国立博物館)",
+      "tags_axis_a": [],
+      "tags_axis_b": [
+        "佛像・密教"
+      ],
+      "id": "ebedd6d720f42b86",
+      "discovered_at": "2027-01-01",
+      "archived": false
+    },
+    {
+      "topic": "重點直連・廣域展訊",
+      "category": "art",
+      "title": "名品展「珠玉の仏教美術」【奈良縣】",
+      "status": "展覽進行中",
+      "dates": "2026/12/23起展出（展期進行中）",
+      "venue": "奈良縣奈良市 奈良國立博物館",
+      "ticket_tip": "✅ 美術館現場購票 / 依官網預約資訊",
+      "summary": "奈良國立博物館推出珠玉佛教美術名品展，對外公佈最新展品清單，匯集多項重要佛教藝術文物。",
+      "official_url": "https://www.narahaku.go.jp/news/20261223_16494/",
+      "ticket_links": [],
+      "url": "https://www.narahaku.go.jp/news/20261223_16494/",
+      "source": "重點直連博物館 RSS (奈良国立博物館)",
+      "tags_axis_a": [],
+      "tags_axis_b": [],
+      "id": "95981fad39358ee0",
+      "discovered_at": "2027-01-01",
+      "archived": false
+    },
     {
       "topic": "日本歷史古文物・刀劍特展",
       "category": "art",

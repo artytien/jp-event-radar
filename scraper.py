@@ -203,7 +203,7 @@ def _fetch_sources_group(sources, layer_label, interest_kws, api_key):
                 resp = requests.post(
                     "https://google.serper.dev/search",
                     headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
-                    json={"q": q, "gl": "jp", "hl": "ja", "num": 4, "tbs": "qdr:m6"},
+                    json={"q": q, "gl": "jp", "hl": "ja", "num": 4, "tbs": "qdr:y"},
                     timeout=12
                 )
                 if resp.status_code == 200:
@@ -277,7 +277,7 @@ def fetch_prtimes(keyword, topic_name, category, exclude_words=None):
 
 
 def fetch_serper_search(topic, settings):
-    """使用 Serper API 結合高精度關鍵字＋排除詞矩陣進行全網搜尋（含 collabo-cafe.com 與 ゴジラ-0.0）"""
+    """使用 Serper API 結合高精度關鍵字＋排除詞矩陣進行全網搜尋（已改用標準 tbs: qdr:y）"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
@@ -319,7 +319,7 @@ def fetch_serper_search(topic, settings):
     excludes = " ".join([f'-"{ex}"' for ex in merged_excludes])
 
     aliases_expr = " OR ".join([f'"{a}"' for a in expanded_aliases[:10]])
-    search_window = "qdr:m3"
+    search_window = "qdr:y"
     query_tasks = []
 
     if cat == "art":
@@ -327,22 +327,21 @@ def fetch_serper_search(topic, settings):
             query_tasks.append((
                 f"美術館・特展展訊 ({single_kw})",
                 f'"{single_kw}" ({act_expr} OR 美術館 OR 博物館) (2026 OR 2027 OR 令和8 OR 令和9) {excludes}',
-                "qdr:m6",
+                "qdr:y",
                 1
             ))
             query_tasks.append((
                 f"藝文資料庫 ({single_kw})",
                 f'"{single_kw}" (site:museum.or.jp OR site:artscape.jp OR site:bijutsutecho.com OR site:walkerplus.com) {excludes}',
-                "qdr:m6",
+                "qdr:y",
                 1
             ))
     else:
         if settings.get("enable_museum", True) and cat == "exhibition":
-            # 加入 collabo-cafe.com，時間窗口放寬至 6 個月 (qdr:m6)
             query_tasks.append((
                 "官方與聯名特設網站",
                 f"({aliases_expr}) (site:museum.or.jp OR site:artscape.jp OR site:usj.co.jp OR site:collabo-cafe.com) {excludes}",
-                "qdr:m6",
+                "qdr:y",
                 1
             ))
 
@@ -387,7 +386,7 @@ def fetch_serper_search(topic, settings):
                 timeout=15
             )
             if resp.status_code != 200:
-                return results, f"Serper API ({source_label}) HTTP {resp.status_code}"
+                return results, f"Serper API ({source_label}) HTTP {resp.status_code}: {resp.text[:120]}"
             data = resp.json()
             for item in data.get("organic", []):
                 results.append({

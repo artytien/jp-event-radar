@@ -167,8 +167,10 @@ def find_matching_bucket(topic_name, aliases):
 
 
 def _fetch_sources_group(sources, layer_label, interest_kws, api_key):
-    """執行單一層級的 RSS 抓取與 Serper site: 備援"""
+    """省額度版：先免費抓 RSS，所有無 RSS 備援的館舍合併成單一 1 條 Serper 查詢"""
     results = []
+    fallback_domains = []
+
     for src in sources:
         rss_hit = 0
         for rss_url in src.get("rss_urls", []):
@@ -197,33 +199,38 @@ def _fetch_sources_group(sources, layer_label, interest_kws, api_key):
             except Exception:
                 continue
 
-        if rss_hit == 0 and api_key:
-            try:
-                q = f'site:{src["domain"]} (特別展 OR 企画展 OR 展示) (2026 OR 2027 OR 令和8 OR 令和9)'
-                resp = requests.post(
-                    "https://google.serper.dev/search",
-                    headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
-                    json={"q": q, "gl": "jp", "hl": "ja", "num": 4, "tbs": "qdr:y"},
-                    timeout=12
-                )
-                if resp.status_code == 200:
-                    for item in resp.json().get("organic", []):
-                        results.append({
-                            "topic": layer_label,
-                            "topic_category": "art",
-                            "priority": 1,
-                            "source": f"{layer_label} ({src['name']})",
-                            "title": item.get("title", ""),
-                            "url": item.get("link", ""),
-                            "snippet": item.get("snippet", "")
-                        })
-            except Exception:
-                continue
+        if rss_hit == 0:
+            fallback_domains.append(f"site:{src['domain']}")
+
+    # 將該層所有需要備援的網域合併成單一查詢（1 credit）
+    if fallback_domains and api_key:
+        try:
+            sites_expr = " OR ".join(fallback_domains)
+            q = f'({sites_expr}) (特別展 OR 企画展 OR 展示) (2026 OR 2027 OR 令和8 OR 令和9)'
+            resp = requests.post(
+                "https://google.serper.dev/search",
+                headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
+                json={"q": q, "gl": "jp", "hl": "ja", "num": 10, "tbs": "qdr:y"},
+                timeout=12
+            )
+            if resp.status_code == 200:
+                for item in resp.json().get("organic", []):
+                    results.append({
+                        "topic": layer_label,
+                        "topic_category": "art",
+                        "priority": 1,
+                        "source": f"{layer_label} (合併站內搜尋)",
+                        "title": item.get("title", ""),
+                        "url": item.get("link", ""),
+                        "snippet": item.get("snippet", "")
+                    })
+        except Exception:
+            pass
     return results
 
 
 def fetch_dual_layer_sources(settings):
-    """執行雙層資訊源架構：廣域全網層（美術手帖/artscape）＋ 重點直連層（四大國博與指定館舍）"""
+    """執行雙層資訊源架構（省額度：備援最多只耗 2 credits）"""
     if not settings.get("enable_museum", True):
         return [], None
 
@@ -239,7 +246,7 @@ def fetch_dual_layer_sources(settings):
 
 
 def fetch_prtimes(keyword, topic_name, category, exclude_words=None):
-    """抓取日本 PR TIMES 新聞稿站內搜尋結果，並過濾負向排除詞"""
+    """免費抓取日本 PR TIMES 新聞稿站內搜尋結果，並過濾負向排除詞"""
     results = []
     excludes = exclude_words or []
     encoded = urllib.parse.quote(keyword)
@@ -277,7 +284,7 @@ def fetch_prtimes(keyword, topic_name, category, exclude_words=None):
 
 
 def fetch_serper_search(topic, settings):
-    """使用 Serper API 結合高精度關鍵字＋排除詞矩陣進行全網搜尋（已改用標準 tbs: qdr:y）"""
+    """省額度版 Serper API 搜尋（每個主題合併為 2～3 條查詢）"""
     api_key = os.environ.get("SERPER_API_KEY", "").strip()
     if not api_key:
         return [], "未設定 SERPER_API_KEY（已跳過搜尋引擎模組）"
@@ -323,25 +330,25 @@ def fetch_serper_search(topic, settings):
     query_tasks = []
 
     if cat == "art":
-        for single_kw in expanded_aliases[:8]:
-            query_tasks.append((
-                f"美術館・特展展訊 ({single_kw})",
-                f'"{single_kw}" ({act_expr} OR 美術館 OR 博物館) (2026 OR 2027 OR 令和8 OR 令和9) {excludes}',
-                "qdr:y",
-                1
-            ))
-            query_tasks.append((
-                f"藝文資料庫 ({single_kw})",
-                f'"{single_kw}" (site:museum.or.jp OR site:artscape.jp OR site:bijutsutecho.com OR site:walkerplus.com) {excludes}',
-                "qdr:y",
-                1
-            ))
+        # 省額度核心改動：將原本 8 個別名 × 2 = 16 次查詢，合併成 2 次 OR 查詢
+        query_tasks.append((
+            "美術館・特展展訊 (合併查詢)",
+            f"({aliases_expr}) ({act_expr} OR 美術館 OR 博物館) (2026 OR 2027 OR 令和8 OR 令和9) {excludes}",
+            search_window,
+            1
+        ))
+        query_tasks.append((
+            "藝文資料庫 (合併查詢)",
+            f"({aliases_expr}) (site:museum.or.jp OR site:artscape.jp OR site:bijutsutecho.com OR site:walkerplus.com) {excludes}",
+            search_window,
+            1
+        ))
     else:
         if settings.get("enable_museum", True) and cat == "exhibition":
             query_tasks.append((
                 "官方與聯名特設網站",
                 f"({aliases_expr}) (site:museum.or.jp OR site:artscape.jp OR site:usj.co.jp OR site:collabo-cafe.com) {excludes}",
-                "qdr:y",
+                search_window,
                 1
             ))
 
@@ -367,16 +374,8 @@ def fetch_serper_search(topic, settings):
                 1
             ))
 
-        if settings.get("enable_press", True):
-            query_tasks.append((
-                "Natalie 情報網",
-                f"({aliases_expr}) ({act_expr} OR タイムテーブル OR 発表) site:natalie.mu {excludes}",
-                search_window,
-                2
-            ))
-
     results = []
-    num_per_query = 6 if cat == "art" else 10
+    num_per_query = 10
     for source_label, q, time_range, prio in query_tasks:
         try:
             resp = requests.post(
@@ -730,7 +729,7 @@ def main():
 
         topic_items.sort(key=lambda x: x.get("priority", 2))
 
-        max_per_topic = 35 if cat == "art" else 28
+        max_per_topic = 28
         topic_fresh = []
         for item in topic_items:
             u = item.get("url", "").strip()
